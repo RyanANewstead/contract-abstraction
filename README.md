@@ -23,6 +23,47 @@ The Database will now be created and you will be prompted to run the migrations 
 
 Whenever a new migration is added to the DAL project, on next run the app will prompt to re-run migrations. 
 
+Following the first run and migrations, you will need to create an account. 
+1. From the login, click the link to Register a New Account
+2. Enter your details and click Register
+3. Go to your email to find the Verification link and select it
+4. Login, you are now an Admin
+5. Go to Setup > Admin Settings and enter the following:
+Application Name: Contract Abstraction
+Company Name: ReadyTech
+Company Website: https://readytech.io
+Recommended: Update SMTP details
+Sender Name: ReadyTech
+Sender Email: (match SMTP details configured)
+Enable Registration: unchecked (unless you want to create other users)
+Use Organisations: checked
+Active Item Background Color: #26d07c
+Active Item Background Hover Color: #6244bb
+Item Text Color: white
+OpenAI Key: (fetch this from a OpenAI platform administrator)
+
+6. Now go to Setup > Org Settings
+7. Click the "Ready Contracts" tab
+8. Enter your Ready Contracts API credentials
+API: https://<tenant>.openwindows.com.au
+ClientID:
+Secret:
+
+9. Go to Setup > menus
+10. Click Create
+11. Enter the following:
+Menu Name: Contracts
+Menu URL: /Contracts
+Order: 20
+Menu Icon: fas fa-file-contract
+
+12. You can delete the menus listed and keep:
+Contracts
+Dashboard
+
+## Test it out!
+Go to Contracts from the menu, click Create, follow the steps.
+
 ## Common Commands
 
 Running app from terminal
