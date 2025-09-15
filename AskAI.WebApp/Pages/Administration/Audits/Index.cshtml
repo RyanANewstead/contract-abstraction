@@ -1,0 +1,98 @@
+﻿@page
+@model AskAI.WebApp.Pages.Administration.Audits.IndexModel
+@{
+    ViewData["Title"] = "Audits";
+}
+
+<div class="col-md-12">
+	<div class="card">
+		<div class="card-header">
+			<h3 class="card-title">Audits</h3>
+		</div>
+		<!-- /.card-header -->
+		<div class="card-body">
+			<table class="table table-bordered table-striped" id=tblAudits>
+				<thead>
+					<tr>
+						<th>Date</th>
+						<th>User</th>
+						<th>Entity</th>
+						<th>Property Name</th>
+						<th>Value</th>
+						<th>Action</th>
+						<th>Entity Id</th>
+						<th></th>
+					</tr>
+
+				</thead>
+				@* <tbody>
+					@if (Model.Audits != null)
+					{
+						foreach (var audit in Model.Audits)
+						{
+							<tr>
+								<td><a asp-page="Audit" asp-route-id="@audit.Id">@Model.LocalDate(audit.Date).ToString("yyyy-MM-dd HH:mm:ss")</a></td>
+								<td><a asp-page="Audit" asp-route-id="@audit.Id">@audit.UserName</a></td>
+								<td><a asp-page="Audit" asp-route-id="@audit.Id">@audit.EntityName</a></td>
+								<td><a asp-page="Audit" asp-route-id="@audit.Id">@audit.PropertyName</a></td>
+								<td><a asp-page="Audit" asp-route-id="@audit.Id">@audit.NewValue</a></td>
+								<td><a asp-page="Audit" asp-route-id="@audit.Id">@audit.Action</a></td>
+								<td><a asp-page="Audit" asp-route-id="@audit.Id">@audit.EntityId</a></td>
+								<td>
+									<a title="Edit" asp-page="Audit" asp-route-id="@audit.Id"><i class="fas fa-edit"></i></a>
+
+								</td>
+							</tr>
+						}
+					}
+				</tbody> *@
+			</table>
+		</div>
+	</div>
+
+</div>
+
+
+@section PageScripts
+{
+
+	@* <script>
+		$(function () {
+			$("#tblAudits").DataTable({
+				"responsive": true, "lengthChange": false, "autoWidth": true,
+				"order": [[0,"desc"]],
+				"buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
+			}).buttons().container().appendTo('#tblAudits_wrapper .col-md-6:eq(0)');
+		});
+	</script> *@
+	<script>
+		$(document).ready(function () {
+			$('#tblAudits').DataTable({
+				"processing": true,
+				"serverSide": true,
+				"nowrap": true,
+				"responsive": true, "lengthChange": false, "autoWidth": true, 
+				"order": [[0, "desc"]],
+				"buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"],
+				"ajax": {
+					"url": "?handler=Audits",
+					"type": "POST",
+					"dataSrc": function (json) {
+						// Navigate through the JSON object to reach the array
+						return json.data.$values;
+					}
+				},
+				"columns": [
+					{ "data": "date" },        // Assuming 'date' is a field in your data
+					{ "data": "userName" },    // Assuming 'userName' is a field in your data
+					{ "data": "entityName" },  // Assuming 'entityName' is a field in your data
+					{ "data": "propertyName" },// Assuming 'propertyName' is a field in your data
+					{ "data": "newValue" },    // Assuming 'newValue' is a field in your data
+					{ "data": "action" },      // Assuming 'action' is a field in your data
+					{ "data": "entityId" },     // Assuming 'entityId' is a field in your data
+					{ "data": "url" }     // Assuming 'entityId' is a field in your data
+				]
+			}).buttons().container().appendTo('#tblAudits_wrapper .col-md-6:eq(0)');
+		});
+	</script>
+}

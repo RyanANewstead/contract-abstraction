@@ -1,0 +1,498 @@
+﻿@page
+@model AskAI.WebApp.Pages.AI.AssistantModel
+@{
+    ViewData["Title"] = "Assistant";
+}
+
+<link href="~/dist/css/selectize.bootstrap4.css" rel="stylesheet" />
+<script src="~/dist/js/selectize/jquery.min.js"></script>
+
+@* <script src="~/dist/js/standalone/selectize.min.js"></script> *@
+
+<!-- Add Dropzone.js -->
+<script src="https://unpkg.com/dropzone@6.0.0-beta.1/dist/dropzone-min.js"></script>
+<link href="https://unpkg.com/dropzone@6.0.0-beta.1/dist/dropzone.css" rel="stylesheet" type="text/css" />
+
+
+<div class="col-md-6">
+    <!-- general form elements -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">AI Assistant</h3>
+        </div>
+        <!-- /.card-header -->
+        <!-- form start -->
+        <form method="post">
+            <div class="card-body">
+                <div asp-validation-summary="All" class="text-danger"></div>
+                <div class="form-group">
+                    <label for="txtProductName" asp-for="Organisation.AssistantName">Assistant Name</label> <a class="fas fa-question-circle" title="The name of your AskAI Assistant that will be displayed to users."></a>
+                    <input type="text" asp-for="Organisation.AssistantName" class="form-control" id="txtAssistantName" placeholder="Assistant Name">
+                </div>
+                <div class="form-group">
+                    <label for="txtProductName" asp-for="Organisation.AIInstructions">Assistant Instructions</label> <a class="fas fa-question-circle" title="Instructions that will be sent to the AI Large Language Model to build the persona and intent of each conversation. It is best practice to use Markdown format, however this is your choice as to how you format Instructions. Instructions enable guardrails or specific rules that you want your assistant to follow."></a>
+                    <textarea asp-for="Organisation.AIInstructions" rows="8" class="form-control" id="txtAssistantInstructions" placeholder="Assistant Instructions"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="txtProductName" asp-for="Organisation.AIAssistantTargetWebsite">Assistant Target Website</label> <a class="fas fa-question-circle" title="The target website that the Ask AI Assistant will be used on. When set, only this site is allowed to execute the embedding scripts."></a>
+                    <input type="url" asp-for="Organisation.AIAssistantTargetWebsite" class="form-control" id="txtAIAssistantTargetWebsite" placeholder="Assistant Target Website">
+                </div>
+                <div class="form-group">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label>Assistant Temperature</label> <a class="fas fa-question-circle" title="The temperature of the Ask AI Assistant. The higher the temperature, the more creative the responses. Allowed range is 0.01 to 2"></a>
+                        </div>
+                        <div class="col-md-6 text-right">
+                            <span id="temperatureValue">@Model.Organisation.AssistantTemperature.ToString("N")</span>
+                        </div>
+                    </div>
+                    <input type="range" asp-for="Organisation.AssistantTemperature" class="form-control" id="txtAIAssistantTemperature" min="0.01" max="2" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label for="txtDisclaimer" asp-for="Organisation.DisclaimerText">Disclaimer Text</label> <a class="fas fa-question-circle" title="Disclaimer Text appears at the bottom of the Chatbox informing users that AI Assistants can make mistakes, and to take steps to verify the responses provided. You can customise this message here."></a>
+                    <input type="text" asp-for="Organisation.DisclaimerText" class="form-control" id="txtDisclaimer" placeholder="Disclaimer Text">
+                </div>
+                <script>
+                    document.addEventListener("DOMContentLoaded", function() {
+                        var slider = document.getElementById("txtAIAssistantTemperature");
+                        var output = document.getElementById("temperatureValue");
+                        output.innerHTML = slider.value; // Display the default slider value
+
+                        // Update the current slider value (each time you drag the slider handle)
+                        slider.oninput = function() {
+                            output.innerHTML = this.value;
+                        }
+                    });
+                </script>
+                
+                <div class="form-group">
+                    <label asp-for="Organisation.ShowAssistant">Show Assistant</label> <a class="fas fa-question-circle" title="Show the Ask AI Assistant on Dashboard. This ignores the Target Website rule."></a>
+                    <input type="checkbox" class="form-control" data-toggle="toggle" style="width:40px" asp-for="Organisation.ShowAssistant">
+                </div>
+                <div class="form-group">
+					<label>Enable Landing Page</label> <a class="fas fa-question-circle" title="Enable a landing page for your Ask AI Assistant. Once activated, use the Landing Page cog icon if you wish to active/deactive authentication to this Landing Page"></a>
+					<input type="checkbox" class="form-control" data-toggle="toggle" style="width:40px" asp-for="Organisation.EnableLandingPage">
+				</div>
+                <div class="form-group">
+					<label>Enable IFrame</label> <a class="fas fa-question-circle" title="Enable an IFrame for your Ask AI Assistant. Once activated, you can copy the IFrame code to embed in your website or application. Use the settings within the Published Script to define how the Ask AI Assistant is rendered."></a>
+					<input type="checkbox" class="form-control" data-toggle="toggle" style="width:40px" asp-for="Organisation.EnableIFrame">
+				</div>
+                @if (Model.Organisation.EnableLandingPage)
+                {
+                    <div class="form-group">
+                        <label>Landing Page (@(Model.Organisation.EnableLandingPageSSO==true?"SSO Enabled":"Public") <a href="/Administration/Organisation#tabs-landingpagesso"><i class="fas fa-cog"></i></a>)</label>
+                        <br>
+                        <a href="@Model.LandingPageUrl" target="_blank">@Model.LandingPageUrl</a>
+                    </div>
+                }
+            </div>
+            <div class="card-footer">
+                <br>
+                <button type="submit" class="btn btn-success" name="action" value="submit">Save</button>
+                <button type="button" class="btn btn-default" data-toggle="modal" data-target="#modal-delete">
+                    Delete
+                </button>
+                <a class="btn btn-default" href="/">Back</a>
+                <button type="submit" class="btn btn-success" name="action" value="wizard">Run Wizard</button>
+            </div>
+
+            <!-- /.card -->
+            <div class="modal fade" id="modal-delete">
+                <div class="modal-dialog modal-delete">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title">Delete Confirmation</h4>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <p>Are you sure you wish to delete this AI Assistant? This will remove the assistant including documents.&hellip;</p>
+                        </div>
+                        <div class="modal-footer justify-content-between">
+                            <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                            <button type="submit" class="btn btn-success" name="action" value="delete">Delete Confirm</button>
+                        </div>
+                    </div>
+                    <!-- /.modal-content -->
+                </div>
+                <!-- /.modal-dialog -->
+            </div>
+            <!-- /.modal -->
+        </form>
+
+        <!-- form end -->
+    </div>
+</div>
+<div class="col-md-6">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Documents</h3>
+                </div>
+                <div class="card-body">
+                    <form action="?handler=Upload" class="dropzone" id="my-dropzone">
+
+                        <script>
+                            jQuery.noConflict();
+                            (function ($) {
+                                $(document).ready(function () {
+
+                                });
+                            })(jQuery);
+                        </script>
+
+                        @* This section is for the dropzone uploader *@
+
+
+
+
+                        <script>
+                            // Note that the name "myDropzone" is the camelized
+                            // id of the form.
+                            Dropzone.options.myDropzone = {
+                                // Configuration options go here
+                                addRemoveLinks: true,
+
+
+                                init: function () {
+                                    this.on("addedfile", file => {
+                                        console.log("A file has been added named: " + file.name);
+                                    });
+                                    this.on("removedfile", file => {
+                                        console.log("A file has been removed: " + file.name);
+                                        //post to ?handler=Remove passing file.name
+                                        $.post("?handler=Remove", { fileName: file.name });
+                                    });
+                                },
+
+                            };
+
+                        </script>
+
+                        @* <select asp-items="@(new SelectList(Model.Product.Pictures, "Id", "FileName"))"></select> *@
+                        <script>
+                            //Dropzone.discover();
+                            jQuery(document).ready(function ($) {
+                                // Initialize Dropzone
+                                var myDropzone = new Dropzone("#my-dropzone", {
+                                    url: "?handler=Upload", // Your upload URL
+                                    addRemoveLinks: true, // Optional: Add remove links to uploaded files
+                                    thumbnailWidth: 120, // Adjust the thumbnail width
+                                    thumbnailHeight: 120, // Adjust the thumbnail height
+                                    acceptedFiles: "application/pdf" // Only accept PDF files
+                                });
+
+                                // Array of existing pictures
+                                var existingPictures = @Html.Raw(Json.Serialize(Model.Organisation.AIDocuments));
+
+                                console.log(existingPictures);
+                                // Loop through existing pictures and add them to Dropzone
+                                existingPictures.$values.forEach(function (picture) {
+                                    // Create a mock file object
+                                    console.log(picture);
+                                    var mockFile = { name: picture.documentName, size: 64 }; // Set a default size or fetch it from the server
+
+                                    // // Calculate aspect ratio
+                                    // var aspectRatio = 1; // Default aspect ratio
+                                    // if (picture.width && picture.height) {
+                                    //     aspectRatio = picture.width / picture.height;
+                                    // }
+
+                                    // // Calculate adjusted dimensions
+                                    // var adjustedWidth = 120;
+                                    // var adjustedHeight = 120 / aspectRatio;
+
+                                    // Call the addFile method of Dropzone to add the file
+                                    myDropzone.emit("addedfile", mockFile);
+
+                                    // If you want to display an image thumbnail, you can set the thumbnail URL
+                                    // if picture.documentPath is a .pdf extension then show a PDF image
+                                    if (picture.documentPath.includes(".pdf")) {
+                                        myDropzone.emit("thumbnail", mockFile, "/uploads/@Model.Organisation.Id/" + picture.documentName);
+                                        setTimeout(function () {
+                                            // Find the thumbnail element
+                                            var thumbnailElement = mockFile.previewElement.querySelector("[data-dz-thumbnail]");
+
+                                            if (thumbnailElement) {
+                                                // Hide the original thumbnail
+                                                thumbnailElement.style.display = 'none';
+
+                                                // Create a div element to hold the FontAwesome icon
+                                                var iconElement = document.createElement('div');
+                                                iconElement.classList.add('dz-image'); // Add Dropzone image class for styling
+                                                iconElement.style.display = 'flex';
+                                                iconElement.style.justifyContent = 'center';
+                                                iconElement.style.alignItems = 'center';
+                                                iconElement.style.height = '100%'; // Ensure it takes the full height of the container
+                                                iconElement.style.textAlign = 'center'; // Add textAlign for centering text
+                                                iconElement.innerHTML = '<i class="fas fa-file-pdf fa-4x"></i>'; // Adjust the size as needed
+                                                iconElement.style.color = '#26d07c';
+                                                // Append the icon element to the mockFile preview element
+                                                mockFile.previewElement.querySelector('.dz-image').appendChild(iconElement);
+
+                                                // Create a div element for the filename
+                                                var filenameElement = document.createElement('a');
+                                                filenameElement.classList.add('dz-filename'); // Add Dropzone filename class for styling
+                                                filenameElement.style.textAlign = 'center'; // Center the filename text
+                                                filenameElement.style.display = 'block'; // Center the filename text
+                                                filenameElement.href = "/uploads/@Model.Organisation.Id/" + picture.documentName; // Set the URL for the anchor
+                                                filenameElement.target = '_blank'; // Open the link in a new tab
+
+                                                // Truncate the filename to 30 characters and add ellipsis if necessary
+                                                var truncatedFilename = mockFile.name.length > 15 ? mockFile.name.substring(0, 15) + '...' : mockFile.name;
+                                                filenameElement.textContent = truncatedFilename; // Set the truncated filename text
+
+                                                // Set the full filename as a tooltip
+                                                filenameElement.title = mockFile.name;
+
+                                                // Insert the filename element before the "Remove File" link
+                                                var removeLink = mockFile.previewElement.querySelector('.dz-remove');
+                                                if (removeLink) {
+                                                    removeLink.parentNode.insertBefore(filenameElement, removeLink);
+                                                }
+                                            }
+                                        }, 10); 
+                                    } else {
+                                        myDropzone.emit("thumbnail", mockFile, picture.documentPath, adjustedWidth, adjustedHeight);
+                                    }
+
+                                    // myDropzone.emit("thumbnail", mockFile, picture.documentPath, adjustedWidth, adjustedHeight);
+
+                                    // If you want to provide a download link, you can set the file URL
+                                    myDropzone.emit("complete", mockFile);
+
+                                    // Optionally, if you want to mark the file as success (green checkmark), you can call success method
+                                    myDropzone.emit("success", mockFile);
+                                });
+                            });
+
+
+                        </script>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- /.card -->
+        <div class="col-md-12">
+            <!-- general form elements -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Published Scripts</h3>
+                </div>
+                <!-- /.card-header -->
+                <!-- form start -->
+
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(Model.Organisation.AIAssistantId))
+                    {
+                        <code id="divcode" style="position: relative;">
+
+                        <div style="background-color:lightgray;border:solid;color:black;position:relative;padding:10px">
+                           
+                            <span class="code-green">&lt;@("!-- Optional if target application doesn't already include jQuery --")&gt;</span> <br />
+
+                            &lt;<span class="code-blue">script</span> <span class=code-red>src</span>=<span class=code-purple>"@Model.PublicWebsite/plugins/jquery/jquery.min.js"</span><span class=code-blue>&gt;&lt;/script&gt;</span><br />
+
+                            <span class=code-blue>&lt;script&gt;</span><br />
+                            <span class=code-navy>var</span> <span class=code-black>apiKey = </span><span class=code-grey>"@Model.Organisation.Id";</span><br />
+                            <span class=code-navy>var</span> <span class=code-black>focusAskAIOnLoad = false; </span><span class=code-green> //optional to show AskAI on page load</span><br />
+                            <span class=code-navy>var</span> <span class=code-black>maximiseAskAIOnLoad = false; </span><span class=code-green> //optional to maximize AskAI on page load</span><br />
+                            <span class=code-navy>var</span> <span class=code-black>initialPrompt = </span> <span class=code-grey>"Please introduce yourself as a helpful assistant named @Model.Organisation.AssistantName";</span> <span class=code-green> //optional</span><br />
+                            <span class=code-blue>&lt;/script&gt;</span><br />
+                            <span class=code-blue>&lt;script</span> <span class=code-red>src</span><span class=code-purple>="@Model.PublicWebsite/aiassets/js/@Model.Organisation.Id/chatbot.js"</span><span class=code-blue>&gt;&lt;/script&gt;</span><br />
+                           
+                        </div>
+                         <button id="copycodeBtn" style="position: absolute; bottom: 0; right: 0;">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                        </code>
+                    
+                        @if(Model.Organisation.EnableIFrame)
+                        {
+                            <div>Or, you can create an iframe <a data-toggle="modal" data-target="#modal-iframesettings"><i class="fas fa-cog"></i></a></div>
+                            <code id=iframecode style="position: relative;">
+                                <div style="background-color:lightgray;border:solid;color:black;padding:10px">
+                                    <span class=code-blue>&lt;iframe</span> <span class=code-red>src</span><span class=code-purple>="@Model.PublicWebsite/IFrame/@Model.Organisation.Id"</span> <span class=code-red>width</span><span class=code-purple>="100%" </span> <span class=code-red>height</span><span class=code-purple>="900px"</span> <span class=code-red>style</span><span class=code-purple>="border:0"</span><span class=code-blue> &gt;&lt;/iframe&gt;</span><br />
+                                
+                                </div>
+                                <button id="copyiframeBtn" style="position: absolute; bottom: 0; right: 0;">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </code>
+                        }
+
+
+                        <script>
+                            function copyToClipboard(btnId, codeId) {
+                            document.getElementById(btnId).addEventListener('click', function() {
+                                var text = document.getElementById(codeId).innerText;
+                                navigator.clipboard.writeText(text).then(function() {
+                                    console.log('Copying to clipboard was successful!');
+                                    var btn = document.getElementById(btnId);
+                                    btn.innerHTML = '<i class="fas fa-check"></i>'; // change icon to tick
+                                    setTimeout(function() {
+                                        btn.innerHTML = '<i class="fas fa-copy"></i>'; // change icon back to copy after 2 seconds
+                                    }, 2000);
+                                }, function(err) {
+                                    console.error('Could not copy text: ', err);
+                                });
+                            });
+                        }
+
+                        copyToClipboard('copyiframeBtn', 'iframecode');
+                        copyToClipboard('copycodeBtn', 'divcode');
+                        </script>
+                    }
+                </div>
+
+                <div class="modal fade" id="modal-iframesettings">
+                    <div class="modal-dialog modal-iframesettings">
+                    <div class="modal-content">
+                        
+                        <div class="modal-header">
+                        <h4 class="modal-title">IFrame Settings</h4>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                        </div>
+                        <div class="modal-body">
+                            <form method="post">
+                            <p>You can set your optional prompts or option to open the Ask AI chat window on load.&hellip;</p>
+                            <div class="form-group">
+                                <label >Initial Prompt</label>
+                                <input type="text" class="form-control" id="txtIFrameInitialPrompt" asp-for="@Model.FrameInitialPrompt" placeholder="Initial Prompt">
+                            </div>
+                            <div class="form-group">
+                                <label>Show Assistant on Load</label>
+                                <input type="checkbox" class="form-control" data-toggle="toggle" style="width:40px" asp-for="@Model.FrameMaximizeAssistantOnLoad" id="chkIFrameMaximizeAssistantOnLoad">
+                            </div>
+                            <div class="form-group">
+                                <label>Maximize Assistant on load</label>
+                                <input type="checkbox" class="form-control" data-toggle="toggle" style="width:40px" asp-for="@Model.FrameMaximizeAssistantOnLoad" id="chkIFrameMaximizeAssistant">
+                            </div>
+                            <div class="modal-footer justify-content-between">
+                            <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                            <button type="submit" class="btn btn-success" name="action" value="saveiframesettings">Save Changes</button>
+                            </div>
+                            </form>
+                        </div>
+                        <!-- /.modal-content -->
+                    </div>
+                    <!-- /.modal-dialog -->
+                </div>
+                <!-- /.modal -->
+
+
+
+                <!-- form end -->
+            </div>
+        </div>
+        <!-- /.card -->
+    </div>
+</div>
+
+@section PageScripts {
+    
+
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.3/themes/base/jquery-ui.css">
+  <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+  <script src="https://code.jquery.com/ui/1.13.3/jquery-ui.js"></script>
+  <script>
+  $( function() {
+    $( document ).tooltip({
+      position: {
+        my: "center bottom-20",
+        at: "center top",
+        using: function( position, feedback ) {
+          $( this ).css( position );
+          $( "<div>" )
+            .addClass( "arrow" )
+            .addClass( feedback.vertical )
+            .addClass( feedback.horizontal )
+            .appendTo( this );
+        }
+      }
+    });
+  } );
+  </script>
+  <style>
+  .ui-tooltip, .arrow:after {
+    background: black;
+    border: 2px solid white;
+  }
+  .ui-tooltip {
+    padding: 10px 20px;
+    color: white;
+    border-radius: 20px;
+    font: bold 14px "Helvetica Neue", Sans-Serif;
+    
+    box-shadow: 0 0 7px black;
+  }
+  .arrow {
+    width: 70px;
+    height: 16px;
+    overflow: hidden;
+    position: absolute;
+    left: 50%;
+    margin-left: -35px;
+    bottom: -16px;
+  }
+  .arrow.top {
+    top: -16px;
+    bottom: auto;
+  }
+  .arrow.left {
+    left: 20%;
+  }
+  .arrow:after {
+    content: "";
+    position: absolute;
+    left: 20px;
+    top: -20px;
+    width: 25px;
+    height: 25px;
+    box-shadow: 6px 5px 9px -9px black;
+    -webkit-transform: rotate(45deg);
+    -ms-transform: rotate(45deg);
+    transform: rotate(45deg);
+  }
+  .arrow.top:after {
+    bottom: -20px;
+    top: auto;
+  }
+  </style>
+
+  <style>
+    /* Add this to your CSS file */
+    .dropzone .dz-preview.dz-image-preview {
+        background: rgba(0,0,0,0.1) !important; /* Remove the background color so pdf icons show */
+    }
+</style>
+
+<style>
+    /* Code fonts */
+    .code-green{
+        color: green;
+    }
+    .code-red{
+        color: red;
+    }
+    .code-blue{
+        color: blue;
+    }
+    .code-purple{
+        color: purple;
+    }
+    .code-black{
+        color: black;
+    }
+    .code-grey{
+        color: gray;
+    }
+    .code-navy{
+        color: navy;
+    }
+</style>
+}

@@ -1,0 +1,285 @@
+@page "/Contracts/Contract/{id?}"
+@model AskAI.WebApp.Pages.Contract.ContractModel
+@{
+    ViewData["Title"] = "Contract Details";
+}
+
+
+
+<form method="post" enctype="multipart/form-data" style="width:100%">
+
+	<div class="col-12 col-sm-12">
+	<div class="card card-success card-outline card-tabs">
+		<div class=" p-0 pt-1 border-bottom-0">
+            <ul class="nav nav-tabs" id="tabs-tab" role="tablist">
+                <li class="nav-item">
+                <a class="nav-link active" id="tabs-contractdetails-tab" data-toggle="pill" href="#tabs-contractdetails" role="tab" aria-controls="tabs-contractdetails" aria-selected="true">Contract Details</a>
+                </li>
+                <li class="nav-item">
+                <a class="nav-link" id="tabs-milestones-tab" data-toggle="pill" href="#tabs-milestones" role="tab" aria-controls="tabs-milestones" aria-selected="false">Milestones </a> 
+                </li>
+                <li class="nav-item">
+                <a class="nav-link" id="tabs-renewals-tab" data-toggle="pill" href="#tabs-renewals" role="tab" aria-controls="tabs-renewals" aria-selected="false">Renewal Options </a> 
+                </li>
+                <li class="nav-item">
+                <a class="nav-link" id="tabs-schedules-tab" data-toggle="pill" href="#tabs-schedules" role="tab" aria-controls="tabs-schedules" aria-selected="false">Schedule of Rates </a> 
+                </li>
+                <li class="nav-item">
+                <a class="nav-link" id="tabs-contractview-tab" data-toggle="pill" href="#tabs-contractview" role="tab" aria-controls="tabs-contractview" aria-selected="false">View Contract </a> 
+                </li>
+            </ul>
+        </div>
+        <div class="card-body">
+            <div class="tab-content" id="tabs-tabContent">
+                <div class="tab-pane fade show active" id="tabs-contractdetails" role="tabpanel" aria-labelledby="tabs-contractdetails-tab">
+                    <div class="card-body">
+                        <div asp-validation-summary="All" class="text-danger"></div>
+                        <div class="form-group">
+                            <label>New or Update Contract</label>
+                            <select class="form-control select2" id="ddlReadyContracts" asp-for="Contract.SelectedContractId">
+                                <option value="">-- New Contract to be Created --</option>
+                                @foreach (var contract in Model.RCContracts)
+                                {
+                                    <option value="@contract.ContractID">@contract.ContractNumber - @contract.ContractDesc</option>
+                                }
+                            </select>
+                        </div> 
+                        <div class="form-group">
+                            <label for="txtTitle" asp-for="Contract.Title">Title</label>
+                            <input type="text" asp-for="Contract.Title" class="form-control" id="txtTitle" placeholder="Title">
+                        </div>
+                        <div class="form-group">
+                            <label>Commencement Date</label>
+                            <input type="text" asp-for="Contract.CommencementDate" class="form-control date-input" id="txtCommencementDate" placeholder="Commencement Date">
+                        </div>
+                        <div class="form-group">
+                            <label>Award Date</label>
+                            <input type="text" asp-for="Contract.AwardDate" class="form-control date-input" id="txtAwardDate" placeholder="Award Date">
+                        </div>
+                        <div class="form-group">
+                            <label>Estimated Completion Date</label>
+                            <input type="text" asp-for="Contract.EstimatedCompletionDate" class="form-control date-input" id="txtEstimatedCompletionDate" placeholder="Estimated Completion Date">
+                        </div>
+                        <div class="form-group">
+                            <label>Supplier Name</label>
+                            <input type="text" asp-for="Contract.SupplierName" class="form-control" id="txtSupplierName" placeholder="Supplier Name">
+                        </div>
+                        <div class="form-group">
+                            <label>Supplier ABN</label>
+                            <input type="text" asp-for="Contract.SupplierABN" class="form-control" id="txtSupplierABN" placeholder="Supplier ABN">
+                        </div>
+                        <div class="form-group">
+                            <label>Supplier Contact</label>
+                            <input type="text" asp-for="Contract.SupplierContactName" class="form-control" id="txtSupplierContact" placeholder="Supplier Contact">
+                        </div>
+                        <div class="form-group">
+                            <label>Principal Contact</label>
+                            <input type="text" asp-for="Contract.CustomerContactName" class="form-control" id="txtPrincipalContact" placeholder="Principal Contact">
+                        </div>
+                        <div class="form-group">
+                            <label>Awarded By</label>
+                            <input type="text" asp-for="Contract.AwardedByContactName" class="form-control" id="txtAwardedBy" placeholder="Awarded By">
+                        </div>
+                        <div class="form-group">
+                            <label>Contract Sum excl Tax</label>
+                            <input type="text" asp-for="Contract.ContractSumExTax" class="form-control" id="txtContractSumExclTax" placeholder="Contract Sum excl Tax">                    
+                        </div>
+                        <div class="form-group">
+                            <label>Contract Type</label>
+                            <input type="text" asp-for="Contract.Type" class="form-control" id="txtType" placeholder="Contract Type">
+                        </div>
+                        <div class="form-group">
+                            <label>Category</label>
+                            <input type="text" asp-for="Contract.Category" class="form-control" id="txtCategory" placeholder="Category">
+                        </div>
+                        <div class="form-group">
+                            <label>Term</label>
+                            <input type="text" asp-for="Contract.Term" class="form-control" id="txtFileNo" placeholder="File Number">
+                        </div>
+                        <div class="form-group">
+                            <label>Risk</label>
+                            <input type="text" asp-for="Contract.Risk" class="form-control" id="txtRisk" placeholder="Risk">
+                        </div>
+                        <div class="form-group">
+                            <label>Payment Method</label>
+                            <input type="text" asp-for="Contract.PaymentMethod" class="form-control" id="txtFileNo" placeholder="Payment Method">
+                        </div>
+                        <div class="form-group">
+                            <label>Scope of Work</label>
+                            <textarea asp-for="Contract.ScopeOfWork" class="form-control" id="txtScopeOfWork" placeholder="Scope of Work" rows=5></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Location of Work</label>
+                            <textarea asp-for="Contract.LocationOfWork" class="form-control" id="txtLocationOfWork" placeholder="Location of Work" rows=5></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>FileNo</label>
+                            <input type="text" asp-for="Contract.FileNo" class="form-control" id="txtFileNo" placeholder="File Number">
+                        </div>
+                        <div class="form-group">
+                            <label>Agreement Number</label>
+                            <input type="text" asp-for="Contract.AgreementNumber" class="form-control" id="txtAgreementNumber" placeholder="Agreement Number">
+                        </div>
+                        <div class="form-group">
+                            <label>Warranty Terms</label>
+                            <textarea asp-for="Contract.WarrantyTerms" class="form-control" id="txtWarrantyTerms" placeholder="Warranty Terms" rows=5></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="tabs-milestones" role="tabpanel" aria-labelledby="tabs-milestones-tab">
+                    <div class="card-body">
+                        <table width=100%>
+                            <tr>
+                                <th style="width: 136px;">Milestone Number</th>
+                                <th>Title</th>
+                                <th>Planned Date</th>
+                                <th style="width: 150px;">Description</th>
+                                <th style="width: 150px;">Amount</th>
+                            </tr>
+                            @for (int m=0;m<=Model.Contract.ContractMilestones.Count-1;m++)
+                            {
+                                <tr>
+                                    <td><input type="text" class="form-control" name="MilestoneItems[@m].MilestoneNumber" asp-for="@Model.Contract.ContractMilestones[m].MilestoneNumber"></td>
+                                    <td><input type="text" class="form-control" name="MilestoneItems[@m].MilestoneTitle" asp-for="@Model.Contract.ContractMilestones[m].MilestoneTitle"></td>
+                                    <td><input type="text" class="form-control date-input" name="MilestoneItems[@m].PlannedDate" asp-for="@Model.Contract.ContractMilestones[m].PlannedDate"></td>
+                                    <td><input type="text" class="form-control" name="MilestoneItems[@m].Description" asp-for="@Model.Contract.ContractMilestones[m].Description"></td>
+                                    <td><input type="text" class="form-control" name="MilestoneItems[@m].Amount" asp-for="@Model.Contract.ContractMilestones[m].Amount"></td>
+                                </tr>
+                            }
+                        </table>
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="tabs-renewals" role="tabpanel" aria-labelledby="tabs-renewals-tab">
+                    <div class="card-body">
+                        <table width=100%>
+                            <tr>
+                                <th style="">Option</th>
+                                <th>ReferenceNo</th>
+                                <th>Criteria</th>
+                                <th style="width:150px">Forecast Date</th>
+                                <th style="width:150px">Option Length</th>
+                            </tr>
+                            @for (int r=0;r<=Model.Contract.ContractRenewals.Count-1;r++)
+                            {
+                                <tr>
+                                    <td><input type="text" class="form-control" name="RenewalItems[@r].Option" asp-for="@Model.Contract.ContractRenewals[r].Option"></td>
+                                    <td><input type="text" class="form-control" name="RenewalItems[@r].ReferenceNo" asp-for="@Model.Contract.ContractRenewals[r].ReferenceNo"></td>
+                                    <td><input type="text" class="form-control" name="RenewalItems[@r].Criteria" asp-for="@Model.Contract.ContractRenewals[r].Criteria"></td>
+                                    <td><input type="text" class="form-control date-input" name="RenewalItems[@r].ForecastDate" asp-for="@Model.Contract.ContractRenewals[r].ForecastDate"></td>
+                                    <td><input type="text" class="form-control" name="RenewalItems[@r].OptionLengthYears" asp-for="@Model.Contract.ContractRenewals[r].OptionLengthYears"></td>
+                                </tr>
+                            }
+                        </table>
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="tabs-schedules" role="tabpanel" aria-labelledby="tabs-schedules-tab">
+                    <div class="card-body">
+                        <table width=100%>
+                            <tr>
+                                <th style="width=150px">Item Number</th>
+                                <th>Title</th>
+                                <th  style="width=150px">Quantity</th>
+                                <th style="width:150px">Rate</th>
+
+                            </tr>
+                            @for (int s=0;s<=Model.Contract.ScheduleOfRates.Count-1;s++)
+                            {
+                                <tr>
+                                    <td><input type="text" class="form-control" name="ScheduleItems[@s].ItemNumber" asp-for="@Model.Contract.ScheduleOfRates[s].ItemNumber"></td>
+                                    <td><input type="text" class="form-control" name="ScheduleItems[@s].ItemTitle" asp-for="@Model.Contract.ScheduleOfRates[s].ItemTitle"></td>
+                                    <td><input type="text" class="form-control" name="ScheduleItems[@s].Quantity" asp-for="@Model.Contract.ScheduleOfRates[s].Quantity"></td>
+                                    <td><input type="text" class="form-control" name="ScheduleItems[@s].Rate" asp-for="@Model.Contract.ScheduleOfRates[s].Rate"></td>
+                                </tr>
+                            }
+                        </table>
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="tabs-contractview" role="tabpanel" aria-labelledby="tabs-contractview-tab">
+                    <div class="card-body">
+                        <embed src="@Model.Contract.FirstDocumentPath" width="100%" height="700px" />
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <div class="card-footer">
+		<br>
+		<button type="submit" class="btn btn-success" name="action" value="submit">Save</button>
+		<button type="submit" class="btn btn-success" name="action" value="publish">Publish</button>
+        <button type="button" class="btn btn-default" data-toggle="modal" data-target="#modal-delete">
+            Delete
+        </button>
+		
+	</div>
+
+    <div class="modal fade" id="modal-delete">
+        <div class="modal-dialog modal-delete">
+        <div class="modal-content">
+            <div class="modal-header">
+            <h4 class="modal-title">Delete Confirmation</h4>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+            </div>
+            <div class="modal-body">
+            <p>Are you sure you wish to delete this record? This cannot be recovered if you confirm.&hellip;</p>
+            </div>
+            <div class="modal-footer justify-content-between">
+            <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-success" name="action" value="delete">Delete Confirm</button>
+            </div>
+        </div>
+        <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+    <!-- /.modal -->
+</form>
+
+<style>
+    .invalid-date {
+        border: 2px solid red;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var dateInputs = document.querySelectorAll('.date-input');
+
+        function validateDateInput(input) {
+            var dateValue = input.value;
+            var datePattern = /^\d{4}-\d{2}-\d{2}$/;
+
+            if (datePattern.test(dateValue)) {
+                var dateParts = dateValue.split('-');
+                var year = parseInt(dateParts[0], 10);
+                var month = parseInt(dateParts[1], 10);
+                var day = parseInt(dateParts[2], 10);
+                var date = new Date(year, month - 1, day);
+
+                if (date.getFullYear() === year && date.getMonth() + 1 === month && date.getDate() === day) {
+                    input.classList.remove('invalid-date');
+                } else {
+                    input.classList.add('invalid-date');
+                }
+            } else {
+                input.classList.add('invalid-date');
+            }
+        }
+
+        // Validate all date inputs on page load
+        dateInputs.forEach(function (input) {
+            validateDateInput(input);
+        });
+
+        // Attach input event listener to validate on change
+        dateInputs.forEach(function (input) {
+            input.addEventListener('input', function () {
+                validateDateInput(input);
+            });
+        });
+    });
+</script>
+

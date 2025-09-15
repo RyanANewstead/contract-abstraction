@@ -1,0 +1,196 @@
+@page "/Customer/{id?}"
+@model AskAI.WebApp.Pages.Customer.IndexModel
+@{
+    Layout = "_EmptyLayout";
+    
+
+}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>@Model.Organisation.AssistantName | @Model.Setting.ApplicationName</title>
+
+  <link rel="shortcut icon" href="/favicon.png" type="image/x-icon">
+  <link rel="icon" href="/favicon.png" type="image/x-icon">
+  <!--- End favicon-->
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Raleway:wght@600;700&display=swap" rel="stylesheet">
+  <!-- End google font  -->
+
+  <link rel="stylesheet" href="../../assets/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../../assets/css/magnific-popup.css">
+  <link rel="stylesheet" href="../../assets/css/slick.css">
+  <link rel="stylesheet" href="../../assets/css/animate.css">
+  <link rel="stylesheet" href="../../assets/css/fontawesome.css">
+
+    @if (Model.Id != null)
+    {
+        <script>
+            var apiKey = "@Model.Organisation.Id";
+            var focusAskAIOnLoad = true;
+            var initialPrompt = "Please introduce yourself as a helpful assistant named @Model.Organisation.AssistantName";
+        </script>
+        <script src="../../aiassets/js/@Model.Organisation.Id/chatbot.js"></script>
+
+    }
+ 
+
+  <!-- Code Editor  -->
+    <style>
+      :root {
+          --heading-color: #000;
+          --body-color: #0C0C0C;
+          --primary-color: @Model.Setting.ActiveItemBackgroundColor;
+          --secondary-color: @Model.Setting.ActiveItemBackgroundColorHover;
+          --white-color: #ffffff;
+          --gray-color: #414141;
+          --light-color: #E6E6E6;
+          --dark-bg: #000000;
+          --blue-bg: @Model.Setting.ActiveItemBackgroundColor;
+          --light-bg: #FAFAFA;
+          --white-bg: #fff
+      }
+  </style>
+  <style>
+        .semi-circle {
+            position: absolute;
+            bottom: 0; /* Anchors the semi-circle to the bottom */
+            left: 50%;
+            transform: translateX(-50%); /* Centering the semi-circle */
+            width: 1000px; /* Matching the width of the container */
+            height: 500px; /* Custom height for the semi-circle */
+            border-radius: 500px 500px 0 0; /* Adjusted for proper curvature */
+            background-color: @Model.Setting.ActiveItemBackgroundColor; /* Color of the semi-circle */
+            z-index: -1; /* Ensures the semi-circle is behind the content */
+        }
+
+        .chat-box {
+            position: fixed !important; /* Override any existing positioning */
+            top: 50% !important; /* Center vertically */
+            left: 50% !important; /* Center horizontally */
+            transform: translate(-50%, -50%) !important; /* Adjust to exact center */
+            /* Adjust width and height as needed */
+            height: 90% !important;
+        }
+
+        ul{
+          padding-inline-start: 40px !important;
+        }
+  </style>
+  <link rel="stylesheet" href="../../assets/css/main.css">
+  <link rel="stylesheet" href="../../assets/css/app.min.css">
+</head>
+
+<body class="light" style="background-color: black;">
+
+  <div class="zubuz-preloader-wrap">
+    <div class="zubuz-preloader">
+      <div></div>
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+  </div>
+
+
+
+
+  <header class="site-header site-header--menu-center zubuz-header-section" id="sticky-menu">
+    <div class="container">
+      <nav class="navbar site-navbar">
+        <!-- Brand Logo-->
+        <div class="brand-logo">
+          <a href="/Index">
+            <img src="../../dist/img/RDY_Logo_Inverted_L.png" alt="" class="light-version-logo">
+          </a>
+        </div>
+        <div class="menu-block-wrapper">
+          <div class="menu-overlay"></div>
+          <nav class="menu-block" id="append-menu-header">
+            <div class="mobile-menu-head">
+              <div class="go-back">
+                <i class="fa fa-angle-left"></i>
+              </div>
+              <div class="current-menu-title"></div>
+              <div class="mobile-menu-close">&times;</div>
+            </div>
+            
+          </nav>
+        </div>
+
+        
+        <!-- mobile menu trigger -->
+        <div class="mobile-menu-trigger light">
+          <span></span>
+        </div>
+        <!--/.Mobile Menu Hamburger Ends-->
+      </nav>
+    </div>
+  </header>
+  <!--End landex-header-section -->
+
+  @* <div class="zubuz-hero-section">
+    <div class="container">
+      <div class="zubuz-hero-content center position-relative">
+        <h1>Ready to Ask AI?</h1>
+                <p>Here is your personalised landing page for @Model.Organisation.OrganisationName. Use the chat bubble in the bottom right hand corner of this window, it's named <i class="fas fa-comments"></i> @Model.Organisation.AssistantName</p>
+        
+        
+      </div>
+      <div class="zubuz-hero-bottom">
+                <div class="semi-circles">
+                </div>
+        <div class="zubuz-hero-thumb wow fadeInUpX">
+          <div  alt="" style="min-height:400px;max-height:580px">
+            
+          </div>
+        </div>
+        
+      </div>
+    </div>
+  </div> *@
+  <!-- End section -->
+
+  
+
+  @* <footer class="zubuz-footer-section main-footer">
+    <div class="container">
+      <div class="zubuz-footer-top">
+        
+      </div>
+      <div class="zubuz-footer-bottom">
+        <div class="zubuz-social-icon order-md-2">
+          
+        </div>
+        <div class="zubuz-copywright">
+          <p> &copy;Copyright @DateTime.Now.Year, All Rights Reserved by ReadyTech</p>
+        </div>
+      </div>
+
+    </div>
+  </footer> *@
+
+
+
+
+
+  <!-- scripts -->
+  <script src="../assets/js/jquery-3.6.0.min.js"></script>
+  @* <script src="../assets/js/bootstrap.bundle.min.js"></script> *@
+  <script src="../assets/js/menu/menu.js"></script>
+  <script src="../assets/js/isotope.pkgd.min.js"></script>
+  <script src="../assets/js/jquery.magnific-popup.min.js"></script>
+  <script src="../assets/js/slick.js"></script>
+  <script src="../assets/js/countdown.js"></script>
+  <script src="../assets/js/wow.min.js"></script>
+  <script src="../assets/js/faq.js"></script>
+
+  <script src="../assets/js/app.js"></script>
+
+    
+</body>
+</html>

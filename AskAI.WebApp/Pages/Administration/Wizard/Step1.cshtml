@@ -1,0 +1,184 @@
+@page
+@model AskAI.WebApp.Pages.Administration.Wizard.Step1Model
+@{
+	ViewData["Title"]="Administration";
+    Layout = "_GeneralWideBlockLayout";
+}
+<div class="close-button-container">
+    <button type="button" class="close-button" data-toggle="modal" data-target="#modal-endwizard">×</button>
+</div>
+<div>
+
+    <h2>Ask AI - Step 1</h2>
+    <div id="typing-effect"></div>
+
+    <div id="divAssistantName" style="display:none;">
+        <form method="POST">
+            <div class="form-group">
+                <label>Organisation Name:</label>
+
+                <div class="input-group mb-3">
+                    <input type="text" class="form-control" placeholder="Organisation Name" id=txtOrganisationName asp-for="OrganisationName" />
+                    <div class="input-group-append">
+                        <div class="input-group-text">
+                            <span class="fas fa-building"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Assistant Name:</label>
+
+                <div class="input-group mb-3">
+                    <input type="text" class="form-control" placeholder="Assistant Name" id=txtAssistantName asp-for="AssistantName" />
+                    <div class="input-group-append">
+                        <div class="input-group-text">
+                            <span class="fas fa-user"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Landing Page Url Tag:</label>
+                <div class="input-group mb-3">
+                    <input type="text" class="form-control" id=txtLandingPageURLTag placeholder="Landing Page Tag"  asp-for="LandingPageUrlTag" />
+                    <div class="input-group-append">
+                        <div class="input-group-text">
+                            <span class="fas fa-globe"></span>
+                        </div>
+                    </div>
+                    
+                </div>
+                <label id="lblTagInUse" style="color:red;display:none">This URL Tag is in use, please change</label>
+                    <label id="lblTagAvailable" style="color:#26d07c;display:none">This URL Tag is available</label>
+
+            </div>
+
+            
+
+           <script> 
+                
+                document.getElementById('txtOrganisationName').addEventListener('input', function() {
+                    var assistantName = this.value;
+                    var landingPageURLTag = assistantName.replace(/\s+/g, '-').replace(/[^a-zA-Z0-9-]/g, '');
+                    document.getElementById('txtLandingPageURLTag').value = landingPageURLTag;
+
+                    
+                    var tag = document.getElementById("txtLandingPageURLTag").value;
+                    //check if it's available
+                    $.ajax({
+							url: "?handler=CheckTagInUse",
+							type: "POST",
+							data: { tag: tag },
+							success: function(data) {
+								if (data) {
+									document.getElementById("lblTagInUse").style.display = "block";
+									document.getElementById("btnNext").disabled = true;
+									document.getElementById("lblTagAvailable").style.display = "none";
+								} else {
+									document.getElementById("lblTagInUse").style.display = "none";
+									document.getElementById("btnNext").disabled = false;
+									document.getElementById("lblTagAvailable").style.display = "block";
+								}
+							}
+						});
+                });
+
+                document.getElementById('txtLandingPageURLTag').addEventListener('input', function() {
+    				this.value = this.value.replace(/[^\w\s-]/g, '').replace(/\s+/g, '-');
+                    var tag = document.getElementById("txtLandingPageURLTag").value;
+                    //check if it's available
+                    $.ajax({
+							url: "?handler=CheckTagInUse",
+							type: "POST",
+							data: { tag: tag },
+							success: function(data) {
+								if (data) {
+									document.getElementById("lblTagInUse").style.display = "block";
+									document.getElementById("btnNext").disabled = true;
+									document.getElementById("lblTagAvailable").style.display = "none";
+								} else {
+									document.getElementById("lblTagInUse").style.display = "none";
+									document.getElementById("btnNext").disabled = false;
+									document.getElementById("lblTagAvailable").style.display = "block";
+								}
+							}
+						});
+                });
+
+            </script>
+
+            <div class="mb-3">
+                <button id=btnNext type="submit" class="btn btn-success btn-block" style="width:100px">Next</button>
+            </div>
+
+            <!-- /.card -->
+            <div class="modal fade" id="modal-endwizard">
+                <div class="modal-dialog modal-endwizard">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title">Cancel Wizard</h4>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <p>Are you sure you wish to cancel the wizard? In doing so, you can either resume the wizard or setup your AI Assistant on the AI Assistant screen.&hellip;</p>
+                        </div>
+                        <div class="modal-footer justify-content-between">
+                            <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                            <button type="submit" class="btn btn-success" name="action" value="cancelwizard">Cancel Wizard</button>
+                        </div>
+                    </div>
+                    <!-- /.modal-content -->
+                </div>
+                <!-- /.modal-dialog -->
+            </div>
+            <!-- /.modal -->
+
+        </form>
+    </div>
+</div>
+
+
+
+<script>
+    function typeOutText(elementId, text, typingDelay, onComplete) {
+        let currentIndex = 0;
+        const element = document.getElementById(elementId);
+
+        function typeCharacter() {
+            if (currentIndex < text.length) {
+                element.textContent += text.charAt(currentIndex);
+                currentIndex++;
+                setTimeout(typeCharacter, typingDelay);
+            } else if (onComplete) {
+                onComplete(); // Call the callback function once typing is complete
+            }
+        }
+
+        typeCharacter();
+    }
+
+    // Usage
+    typeOutText("typing-effect", "Hello, lets get started by setting up your Ask AI tenancy with your Organisation Name and setting up your new Assistant a name. This helps set the persona of your Ask AI Assistant. For example, @Model.AssistantName. We will also set a Landing Page URL Tag which will make it easy to find your landing page if you do active it.", 10, function() {
+        document.getElementById('divAssistantName').style.display = 'block'; // Make the element visible
+    });
+</script>
+
+ 
+    <style>
+    .close-button-container {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+    }
+
+    .close-button {
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+    }
+</style>

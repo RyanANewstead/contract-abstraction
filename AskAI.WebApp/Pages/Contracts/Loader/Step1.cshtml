@@ -1,0 +1,199 @@
+@page
+@model AskAI.WebApp.Pages.Contracts.Loader.Step1Model
+@{
+	ViewData["Title"]="Administration";
+    Layout = "_GeneralWideBlockLayout";
+}
+<!-- Add Dropzone.js -->
+<link href="~/dist/css/selectize.bootstrap4.css" rel="stylesheet" />
+<script src="~/dist/js/selectize/jquery.min.js"></script>
+
+<script src="https://unpkg.com/dropzone@6.0.0-beta.1/dist/dropzone-min.js"></script>
+<link href="https://unpkg.com/dropzone@6.0.0-beta.1/dist/dropzone.css" rel="stylesheet" type="text/css" />
+
+<div class="close-button-container">
+    <button type="button" class="close-button" data-toggle="modal" data-target="#modal-endwizard">×</button>
+</div>
+<div>
+
+    <h2>Ask AI - Step 1</h2>
+    <div id="typing-effect"></div>
+
+    <div id="divAssistantName" style="display:none;">
+        <form action="?handler=Upload" class="dropzone" id="my-dropzone">
+
+            <script>
+                jQuery.noConflict();
+                (function ($) {
+                    $(document).ready(function () {
+
+                    });
+                })(jQuery);
+            </script>
+
+            @* This section is for the dropzone uploader *@
+
+
+
+
+            <script>
+                // Note that the name "myDropzone" is the camelized
+                // id of the form.
+                Dropzone.options.myDropzone = {
+                    // Configuration options go here
+                    addRemoveLinks: true,
+
+
+                    init: function () {
+                        this.on("addedfile", file => {
+                            console.log("A file has been added named: " + file.name);
+                        });
+                        this.on("removedfile", file => {
+                            console.log("A file has been removed: " + file.name);
+                            //post to ?handler=Remove passing file.name
+                            $.post("?handler=Remove", { fileName: file.name });
+                        });
+                    },
+
+                };
+
+            </script>
+
+            @* <select asp-items="@(new SelectList(Model.Product.Pictures, "Id", "FileName"))"></select> *@
+            <script>
+                //Dropzone.discover();
+                jQuery(document).ready(function ($) {
+                    // Initialize Dropzone
+                    var myDropzone = new Dropzone("#my-dropzone", {
+                        url: "?handler=Upload", // Your upload URL
+                        addRemoveLinks: true, // Optional: Add remove links to uploaded files
+                        thumbnailWidth: 120, // Adjust the thumbnail width
+                        thumbnailHeight: 120, // Adjust the thumbnail height
+                        acceptedFiles: "application/pdf" // Only accept PDF files
+                    });
+
+                    // Array of existing pictures
+                    var existingPictures = @Html.Raw(Json.Serialize(Model.Organisation.AIDocuments));
+
+                    console.log(existingPictures);
+                    // Loop through existing pictures and add them to Dropzone
+                    existingPictures.$values.forEach(function (picture) {
+                        // Create a mock file object
+                        console.log(picture);
+                        var mockFile = { name: picture.documentName, size: 64 }; // Set a default size or fetch it from the server
+
+                        
+
+                        // Call the addFile method of Dropzone to add the file
+                        myDropzone.emit("addedfile", mockFile);
+
+                        // If you want to display an image thumbnail, you can set the thumbnail URL
+                        // if picture.documentPath is a .pdf extension then show a PDF image
+                        if (picture.documentName.includes(".pdf")) {
+                                myDropzone.emit("thumbnail", mockFile, "/uploads/@Model.Organisation.Id/" + picture.documentName);
+                                setTimeout(function () {
+                                    // Find the thumbnail element
+                                    var thumbnailElement = mockFile.previewElement.querySelector("[data-dz-thumbnail]");
+
+                                    if (thumbnailElement) {
+                                        // Hide the original thumbnail
+                                        thumbnailElement.style.display = 'none';
+
+                                        // Create a div element to hold the FontAwesome icon
+                                        var iconElement = document.createElement('div');
+                                        iconElement.classList.add('dz-image'); // Add Dropzone image class for styling
+                                        iconElement.style.display = 'flex';
+                                        iconElement.style.justifyContent = 'center';
+                                        iconElement.style.alignItems = 'center';
+                                        iconElement.style.height = '100%'; // Ensure it takes the full height of the container
+                                        iconElement.style.textAlign = 'center'; // Add textAlign for centering text
+                                        iconElement.innerHTML = '<i class="fas fa-file-pdf fa-4x"></i>'; // Adjust the size as needed
+
+                                        // Append the icon element to the mockFile preview element
+                                        mockFile.previewElement.querySelector('.dz-image').appendChild(iconElement);
+
+                                        // Create a div element for the filename
+                                        var filenameElement = document.createElement('div');
+                                        filenameElement.classList.add('dz-filename'); // Add Dropzone filename class for styling
+                                        filenameElement.style.textAlign = 'center'; // Center the filename text
+
+                                        // Truncate the filename to 30 characters and add ellipsis if necessary
+                                        var truncatedFilename = picture.documentName.length > 15 ? picture.documentName.substring(0, 15) + '...' : mockFile.name;
+                                        filenameElement.textContent = truncatedFilename; // Set the truncated filename text
+
+                                        // Set the full filename as a tooltip
+                                        filenameElement.title = picture.documentName;
+
+                                        // Insert the filename element before the "Remove File" link
+                                        var removeLink = mockFile.previewElement.querySelector('.dz-remove');
+                                        if (removeLink) {
+                                            removeLink.parentNode.insertBefore(filenameElement, removeLink);
+                                        }
+
+                                        $('.tooltip').tooltip();
+                                    }
+                                }, 10); 
+
+                            } else {
+                            myDropzone.emit("thumbnail", mockFile, picture.documentPath+'/'+ '@Model.Organisation.Id.ToString()', adjustedWidth, adjustedHeight);
+                        }
+
+                        // myDropzone.emit("thumbnail", mockFile, picture.documentPath, adjustedWidth, adjustedHeight);
+
+                        // If you want to provide a download link, you can set the file URL
+                        myDropzone.emit("complete", mockFile);
+
+                        // Optionally, if you want to mark the file as success (green checkmark), you can call success method
+                        myDropzone.emit("success", mockFile);
+                    });
+                });
+
+
+            </script>
+        </form>
+        <br />
+        <a href="Step2" class="btn btn-success btn-block" style="width:100px">Next</a>
+    </div>
+</div>
+
+
+
+<script>
+    function typeOutText(elementId, text, typingDelay, onComplete) {
+        let currentIndex = 0;
+        const element = document.getElementById(elementId);
+
+        function typeCharacter() {
+            if (currentIndex < text.length) {
+                element.textContent += text.charAt(currentIndex);
+                currentIndex++;
+                setTimeout(typeCharacter, typingDelay);
+            } else if (onComplete) {
+                onComplete(); // Call the callback function once typing is complete
+            }
+        }
+
+        typeCharacter();
+    }
+
+    // Usage
+    typeOutText("typing-effect", "Hello, lets get started by by loading the Contract Document(s). We'll use these documents as the basis for extracting data to Ready Contracts", 10, function() {
+        document.getElementById('divAssistantName').style.display = 'block'; // Make the element visible
+    });
+</script>
+
+ 
+    <style>
+    .close-button-container {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+    }
+
+    .close-button {
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+    }
+</style>

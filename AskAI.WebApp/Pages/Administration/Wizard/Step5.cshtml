@@ -1,0 +1,44 @@
+@page
+@model AskAI.WebApp.Pages.Administration.Wizard.Step5Model
+@{
+	ViewData["Title"]="Administration";
+    Layout = "_GeneralWideBlockLayout";
+}
+
+<div>
+
+    <h2>Ask AI - Step 5</h2>
+    <div id="typing-effect"></div>
+
+    <div id="divAssistantName" style="display:none;">
+           
+
+            <div class="mb-3">
+                <a href="/Dashboard" class="btn btn-success btn-block" style="width:100px">Finished</a>
+            </div>
+    </div>
+</div>
+
+<script>
+    function typeOutText(elementId, text, typingDelay, onComplete) {
+        let currentIndex = 0;
+        const element = document.getElementById(elementId);
+
+        function typeCharacter() {
+            if (currentIndex < text.length) {
+                element.textContent += text.charAt(currentIndex);
+                currentIndex++;
+                setTimeout(typeCharacter, typingDelay);
+            } else if (onComplete) {
+                onComplete(); // Call the callback function once typing is complete
+            }
+        }
+
+        typeCharacter();
+    }
+
+    // Usage
+    typeOutText("typing-effect", "Congratulations, that about wraps up this wizard. That wasn't too hard! You'll now navigate to the Dashboard, head over to the AI Assistant to finish your configuration and to publish your Assistant. Have a great day!", 10, function() {
+        document.getElementById('divAssistantName').style.display = 'block'; // Make the element visible
+    });
+</script>

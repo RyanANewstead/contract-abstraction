@@ -1,0 +1,21 @@
+@page "/IFrame/{id?}"
+@model IFrameModel
+@{
+    ViewData["Title"] = "AI IFrame";
+    Layout = "_EmptyLayout";
+}
+<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.3/css/all.css">
+<script src="@Model.PublicWebsite/plugins/jquery/jquery.min.js"></script>
+<script>
+var apiKey = "@Model.Organisation.Id"; //yo
+
+// Initialize the JavaScript variable 'initialPrompt' directly within the script block
+var initialPrompt = "@Html.Raw(Model.Organisation.IFrameInitialPrompt ?? "How can I help you?")";
+
+// Initialize 'focusAskAIOnLoad' as a JavaScript boolean variable
+var focusAskAIOnLoad = @Model.Organisation.IFrameShowAssistantOnLoad.ToString().ToLower();
+
+var maximiseAskAIOnLoad = @Model.Organisation.IFrameMaximizeAssistantOnLoad.ToString().ToLower();
+
+</script>
+<script src="@Model.PublicWebsite/aiassets/js/@Model.Organisation.Id/chatbot.js"></script>

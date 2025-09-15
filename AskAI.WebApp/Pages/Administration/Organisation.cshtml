@@ -1,0 +1,380 @@
+﻿@page
+@model AskAI.WebApp.Pages.Administration.OrganisationModel
+@{
+	ViewData["Title"] = "Organisation Administration";
+}
+
+<form method="post" enctype="multipart/form-data" style="width:100%">
+
+	<div class="col-12 col-sm-12">
+	<div class="card card-success card-outline card-tabs">
+		<div class=" p-0 pt-1 border-bottom-0">
+		<ul class="nav nav-tabs" id="tabs-tab" role="tablist">
+			<li class="nav-item">
+			<a class="nav-link active" id="tabs-orgsettings-tab" data-toggle="pill" href="#tabs-orgsettings" role="tab" aria-controls="tabs-orgsettings" aria-selected="true">Organisation Settings</a>
+			</li>
+			<li class="nav-item">
+			<a class="nav-link" id="tabs-adminportalusers-tab" data-toggle="pill" href="#tabs-adminportalusers" role="tab" aria-controls="tabs-adminportalusers" aria-selected="false">Admin Portal Users </a> 
+			</li>
+			<li class="nav-item">
+			<a class="nav-link" id="tabs-adminportalsso-tab" data-toggle="pill" href="#tabs-adminportalsso" role="tab" aria-controls="tabs-adminportalsso" aria-selected="false">Admin Portal SSO</a>
+			</li>
+			<li class="nav-item">
+			<a class="nav-link" id="tabs-landingpagesso-tab" data-toggle="pill" href="#tabs-landingpagesso" role="tab" aria-controls="tabs-landingpagesso" aria-selected="false">Landing Page SSO</a>
+			</li>
+			<li class="nav-item">
+			<a class="nav-link" id="tabs-readycontracts-tab" data-toggle="pill" href="#tabs-readycontracts" role="tab" aria-controls="tabs-readycontracts" aria-selected="false">Ready Contracts</a>
+			</li>
+		</ul>
+		</div>
+		<div class="card-body">
+		<div class="tab-content" id="tabs-tabContent">
+			<div class="tab-pane fade show active" id="tabs-orgsettings" role="tabpanel" aria-labelledby="tabs-orgsettings-tab">
+            <div class="card-body">
+                <div asp-validation-summary="All" class="text-danger"></div>
+                <input type="hidden" asp-for="Organisation.Id" />
+                <div class="form-group">
+                    <label for="txtOrganisationName" asp-for="Organisation.OrganisationName">Organisation Name</label>
+                    <input type="text" asp-for="Organisation.OrganisationName" class="form-control" id="txtOrganisationName" placeholder="Organisation Name">
+                </div>
+				<div class="form-group">
+                    <label for="txtABN" asp-for="Organisation.ABN">ABN</label>
+                    <input type="text" asp-for="Organisation.ABN" class="form-control" id="txtABN" placeholder="ABN">
+                </div>
+				 <div class="form-group">
+					<label for="chkEnforceMFA" asp-for="Organisation.EnforceMFA">Enforce MFA</label> <a class="fas fa-info-circle" title="Enforce Multi-Factor Authentication for all users when accessing AskAI Admin Portal"></a>
+                    <input type="checkbox" class="form-control" data-toggle="toggle" style="width:40px" asp-for="Organisation.EnforceMFA">
+
+                </div>
+				<div class="form-group">
+					<label>Landing Page URL Tag</label> <a class="fas fa-info-circle" title="The Landing Page URL Tag is used to create a unique URL for your Landing Page. This URL is used to access the public facing Ask AI Landing Page."></a>
+					<input type="text" readonly value="@Model.LandingPageUrlTag" class="form-control" id="txtLandingPageURLTag" placeholder="Landing Page URL Tag">
+					<button type="button" class="btn btn-success" data-toggle="modal" data-target="#modal-urltag">Change</button>
+				</div>
+
+				<!-- /.card -->
+				<div class="modal fade" id="modal-urltag">
+					<div class="modal-dialog modal-urltag">
+						<div class="modal-content">
+							<div class="modal-header">
+								<h4 class="modal-title">Landing Page URL Tag</h4>
+								<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+									<span aria-hidden="true">&times;</span>
+								</button>
+							</div>
+							<div class="modal-body">
+								<div class="form-group">
+									<label>Landing Page URL Tag</label> <a class="fas fa-info-circle" title="The Landing Page URL Tag is used to create a unique URL for your Landing Page. This URL is used to access the public facing Ask AI Landing Page."></a>
+									<input type="text" asp-for="@Model.LandingPageUrlTag" class="form-control" id="txtUpdateLandingPageURLTag" placeholder="Landing Page URL Tag">
+									<label id="lblTagInUse" style="color:red;display:none">This URL Tag is in use, please change</label>
+									<label id="lblTagAvailable" style="color:#26d07c;display:none">This URL Tag is available</label>
+								</div>
+							</div>
+							<div class="modal-footer justify-content-between">
+								<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+								<button id="btnUpdateTag" type="submit" class="btn btn-success" name="action" value="updatetag">Update</button>
+							</div>
+						</div>
+						<!-- /.modal-content -->
+					</div>
+					<!-- /.modal-dialog -->
+				</div>
+				<!-- /.modal -->
+
+				
+				<script>
+					
+
+					//as txtUpdateLandingPageURLTag oninput run an ajax call to check if the tag is in use
+					document.getElementById("txtUpdateLandingPageURLTag").oninput = function() {
+    				this.value = this.value.replace(/[^\w\s-]/g, '').replace(/\s+/g, '-');
+
+						var tag = document.getElementById("txtUpdateLandingPageURLTag").value;
+						$.ajax({
+							url: "?handler=CheckTagInUse",
+							type: "POST",
+							data: { tag: tag },
+							success: function(data) {
+								if (data) {
+									document.getElementById("lblTagInUse").style.display = "block";
+									document.getElementById("btnUpdateTag").disabled = true;
+									document.getElementById("lblTagAvailable").style.display = "none";
+								} else {
+									document.getElementById("lblTagInUse").style.display = "none";
+									document.getElementById("btnUpdateTag").disabled = false;
+									document.getElementById("lblTagAvailable").style.display = "block";
+								}
+							}
+						});
+					}
+				</script>
+				
+				@if(Model.EnableStripeForOrgs)
+				{
+					<div class="form-group">
+						<label>Subscription Plan:</label> <a class="fas fa-info-circle" title="Your currently assigned Subscription Plan. Click View Subscription if you wish to cancel or see the status of your Subscription."></a>
+
+
+						<label class="form-control">@Model.SelectedPlan</label>
+						@if(Model.SelectedPlan != null)
+                        {
+                            <a href="Subscription">View Subscription</a>
+                        }
+					</div>
+
+				}
+				
+			</div>
+			
+
+			</div>
+			<div class="tab-pane fade" id="tabs-adminportalusers" role="tabpanel" aria-labelledby="tabs-adminportalusers-tab">
+
+				<div class="card">
+					<div class="card-header">
+						<h3 class="card-title">Admin Portal Users</h3>&nbsp;&nbsp;<i class="fas fa-info-circle" title="Manage users who have access to the AskAI Admin Portal."></i>
+					</div>
+					<div class="col-md-12" style="text-align: right;">
+						<br>
+						<a href="OrganisationUser" class="btn btn-success">Create</a>
+
+					</div>
+					<!-- /.card-header -->
+					<div class="card-body">
+						<table class="table table-bordered table-striped" id=tblUsers>
+							<thead>
+								<tr>
+									<th>First Name</th>
+									<th>Last Name</th>
+									<th>Email</th>
+									<th>Action</th>
+								</tr>
+
+							</thead>
+							<tbody>
+								@if (Model.Users != null)
+								{
+									foreach (var user in Model.Users)
+									{
+										<tr>
+											<td><a asp-page="OrganisationUser" asp-route-id="@user.Id">@user.FirstName</a></td>
+											<td><a asp-page="OrganisationUser" asp-route-id="@user.Id">@user.LastName</a></td>
+											<td><a asp-page="OrganisationUser" asp-route-id="@user.Id">@user.Email</a></td>
+											<td>
+												<a title="Edit" asp-page="OrganisationUser" asp-route-id="@user.Id"><i class="fas fa-edit"></i></a>
+
+											</td>
+										</tr>
+									}
+								}
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+			<div class="tab-pane fade" id="tabs-adminportalsso" role="tabpanel" aria-labelledby="tabs-adminportalsso-tab">
+				@if(Model.OrganisationSSOEnabled)
+				{
+					<div>
+						<i>These Single Signon settings are for this AskAI Admin Portal only. When enabled, users will use their Single Signon credentials to access the Admin Portal.</i>
+					</div>
+                    <div class="form-group">
+                        <label for="chkSSOEnabled" asp-for="Organisation.EnableSSO">SSO Enabled</label> <a class="fas fa-info-circle" title="Enable Single Signon for the AskAI Admin Portal. Only activate this checkbox AFTER configuring SAML Application"></a>
+						<input type="checkbox" class="form-control" data-toggle="toggle" style="width:40px" asp-for="Organisation.EnableSSO">
+                    </div>
+					<div class="form-group">
+						<label for="chkSSOEnabled" asp-for="Organisation.EnableAutoSSORegistration">Enable Auto SSO Registration (Use Reply URL for invitations)</label> <a class="fas fa-info-circle" title="Automatically creates users in AskAI Admin Portal when they login via SSO."></a>
+						<input type="checkbox" class="form-control" data-toggle="toggle" style="width:40px" asp-for="Organisation.EnableAutoSSORegistration">
+					</div>
+					<div class="form-group">
+						<label for="chkSSOEnabled" asp-for="Organisation.SkipEmailVerification">Skip Email Verification on Auto Create?</label> <a class="fas fa-info-circle" title="Skip Email Verification when creating users in AskAI Admin Portal via SSO, if not enabled users will have to verify their email address on first login."></a>
+						<input type="checkbox" class="form-control" data-toggle="toggle" style="width:40px" asp-for="Organisation.SkipEmailVerification">
+					</div>
+					<div class="form-group"> 
+						<label asp-for="Organisation.EmailDomainMask">Email Domain Mask (Required if Skipping Email Verification)</label> <a class="fas fa-info-circle" title="Email Domain Mask is used to validate the email address of users created via SSO, this allows AskAI to bind new users to your SAML authorization process."></a>
+						<input type="text" asp-for="Organisation.EmailDomainMask" class="form-control" id="txtEmailDomainMask" placeholder="Email Domain Mask eg *@@domain.com ">
+					</div>
+					<div class="form-group">
+						<label for="chkSSOEnabled" asp-for="Organisation.EnableSSO">
+							Reply URL (Assertion Consumer Service URL) 
+						</label> <a class="fas fa-info-circle" title="The Reply URL is the Assertion Consumer Service URL that is used to receive SAML assertions from your SAML Identity Provider. Please use this specific URL in your Identity Provider settings"></a>
+						<input type="text" value="@Model.ReplyUrl" class="form-control" id="txtReplyUrl" placeholder="Reply URL" readonly="readonly">
+
+					</div>
+					<div class="form-group">
+						<label for="chkEntityId" asp-for="Organisation.EntityID">Entity Id</label> <a class="fas fa-info-circle" title="The Entity Id is the unique identifier for your SAML application. This must match the value as configured in your SAML Identity Provider"></a>
+						<input type="text" asp-for="Organisation.EntityID" class="form-control" id="txtEntityId" placeholder="Entity Id" >
+					</div>
+					<div class="form-group">
+						<label for="LoginUrl" asp-for="Organisation.LoginURL">Login URL</label> <a class="fas fa-info-circle" title="The Login URL is the URL that users will be redirected to in order to authenticate with your SAML Identity Provider"></a>
+						<input type="text" asp-for="Organisation.LoginURL" class="form-control" id="txtLoginUrl" placeholder="Login URL">
+					</div>
+					<div class="form-group">
+						<label for="Certificate" asp-for="Organisation.SigningCertificate">Signing Certificate</label> <a class="fas fa-info-circle" title="The Signing Certificate is used to verify the authenticity of the SAML assertions that are sent to AskAI. Please view your Base64 signing certificate and copy/paste it's contents into this field."></a>
+						<textarea asp-for="Organisation.SigningCertificate" class="form-control" rows="3" placeholder="Signing Certificate"></textarea>
+					</div>
+                }
+				
+			</div>
+			<div class="tab-pane fade" id="tabs-landingpagesso" role="tabpanel" aria-labelledby="tabs-landingpagesso-tab">
+				<div>
+					<i>These Single Signon settings are for the Public Landing Page. When enabled, users will use their Single Signon credentials in order to access the Landing Page. Access controls are configured via the SSO provider, and user interactions with AskAI are still anonymous. When "Enable SSO" is not enabled, the Landing Page becomes open to the public.</i>
+				</div>
+				<div class="form-group">
+					<label>Enable SSO</label> <a class="fas fa-info-circle" title="Enable Single Signon for the AskAI Landing Page. When enabled, users must authenticate to access the landing page. When not enabled, your Landing Page is publically accessible."></a>
+					<input type="checkbox" class="form-control" data-toggle="toggle" style="width:40px" asp-for="Organisation.EnableLandingPageSSO">
+				</div>
+				<div class="form-group">
+					<label for="chkSSOEnabled" asp-for="Organisation.EnableSSO">
+						Reply URL (Assertion Consumer Service URL)
+					</label> <a class="fas fa-info-circle" title="The Reply URL is the Assertion Consumer Service URL that is used to receive SAML assertions from your SAML Identity Provider. Please use this specific URL in your Identity Provider settings"></a>
+					<input type="text" value="@Model.LandingPageReplyUrl" class="form-control" id="txtReplyUrl" placeholder="Reply URL" readonly="readonly">
+
+				</div>
+				<div class="form-group">
+					<label for="chkEntityId" asp-for="Organisation.EntityID">Entity Id</label> <a class="fas fa-info-circle" title="The Entity Id is the unique identifier for your SAML application. This must match the value as configured in your SAML Identity Provider"></a>
+					<input type="text" asp-for="Organisation.LandingPageSSOEntityID" class="form-control" id="txtEntityId" placeholder="Entity Id" >
+				</div>
+				<div class="form-group">
+					<label for="LoginUrl" asp-for="Organisation.LoginURL">Login URL</label> <a class="fas fa-info-circle" title="The Login URL is the URL that users will be redirected to in order to authenticate with your SAML Identity Provider"></a>
+					<input type="text" asp-for="Organisation.LandingPageSSOLoginURL" class="form-control" id="txtLoginUrl" placeholder="Login URL">
+				</div>
+				<div class="form-group">
+					<label for="Certificate" asp-for="Organisation.SigningCertificate">Signing Certificate</label> <a class="fas fa-info-circle" title="The Signing Certificate is used to verify the authenticity of the SAML assertions that are sent to AskAI. Please view your Base64 signing certificate and copy/paste it's contents into this field."></a>
+					<textarea asp-for="Organisation.LandingPageSSOSigningCertificate" class="form-control" rows="3" placeholder="Signing Certificate"></textarea>
+				</div>
+			</div>
+
+			<div class="tab-pane fade" id="tabs-readycontracts" role="tabpanel" aria-labelledby="tabs-readycontracts-tab">
+				<div>
+					<i>Configure the Ready Contracts API integration.</i>
+				</div>
+				<div class="form-group">
+					<label>API</label> <a class="fas fa-info-circle" title="Set the Ready Contracts API Endpoint"></a>
+					<input type="url" class="form-control" asp-for="Organisation.RCAPI">
+				</div>
+				<div class="form-group">
+					<label>Client Id</label> <a class="fas fa-info-circle" title="Set the Ready Contracts Tenant API Client Id"></a>
+					<input type="text" class="form-control" asp-for="Organisation.RCAPIClientId">
+				</div>
+				<div class="form-group">
+					<label>Secret</label> <a class="fas fa-info-circle" title="Set the Ready Contracts Tenant Secret"></a>
+					<input type="text" class="form-control" asp-for="Organisation.RCAPISecret">
+				</div>
+			</div>
+
+		</div>
+		</div>
+		<!-- /.card -->
+	</div>
+	</div>
+
+	<div class="card-footer">
+		<br>
+		<button type="submit" class="btn btn-success" name="action" value="submit">Save</button>
+		
+	</div>
+</form>
+
+
+
+@section PageScripts
+	{
+
+	@* <script>
+		$(function () {
+			$("#tblUsers").DataTable({
+				"responsive": true, "lengthChange": false, "autoWidth": true,
+				"buttons": ["excel", "colvis"]
+			}).buttons().container().appendTo('#tblUsers_wrapper .col-md-6:eq(0)');
+		});
+	</script> *@
+
+	<script>
+	document.addEventListener("DOMContentLoaded", function() {
+		// Get the fragment identifier from the URL
+		var hash = window.location.hash;
+
+		// If there's a hash in the URL
+		if(hash) {
+			// Remove the 'show' and 'active' classes from the currently active tab and its content
+			$('.nav-link.active').removeClass('active');
+			$('.tab-pane.show.active').removeClass('show active');
+
+			// Add the 'active' class to the new tab and 'show active' to its content
+			$(`.nav-link[href="${hash}"]`).addClass('active');
+			$(`${hash}`).addClass('show active');
+		}
+	});
+	</script>
+
+	<link rel="stylesheet" href="https://code.jquery.com/ui/1.13.3/themes/base/jquery-ui.css">
+  <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+  <script src="https://code.jquery.com/ui/1.13.3/jquery-ui.js"></script>
+  <script>
+  $( function() {
+    $( document ).tooltip({
+      position: {
+        my: "center bottom-20",
+        at: "center top",
+        using: function( position, feedback ) {
+          $( this ).css( position );
+          $( "<div>" )
+            .addClass( "arrow" )
+            .addClass( feedback.vertical )
+            .addClass( feedback.horizontal )
+            .appendTo( this );
+        }
+      }
+    });
+  } );
+  </script>
+  <style>
+  .ui-tooltip, .arrow:after {
+    background: black;
+    border: 2px solid white;
+  }
+  .ui-tooltip {
+    padding: 10px 20px;
+    color: white;
+    border-radius: 20px;
+    font: bold 14px "Helvetica Neue", Sans-Serif;
+    
+    box-shadow: 0 0 7px black;
+  }
+  .arrow {
+    width: 70px;
+    height: 16px;
+    overflow: hidden;
+    position: absolute;
+    left: 50%;
+    margin-left: -35px;
+    bottom: -16px;
+  }
+  .arrow.top {
+    top: -16px;
+    bottom: auto;
+  }
+  .arrow.left {
+    left: 20%;
+  }
+  .arrow:after {
+    content: "";
+    position: absolute;
+    left: 20px;
+    top: -20px;
+    width: 25px;
+    height: 25px;
+    box-shadow: 6px 5px 9px -9px black;
+    -webkit-transform: rotate(45deg);
+    -ms-transform: rotate(45deg);
+    transform: rotate(45deg);
+  }
+  .arrow.top:after {
+    bottom: -20px;
+    top: auto;
+  }
+  </style>
+
+
+}

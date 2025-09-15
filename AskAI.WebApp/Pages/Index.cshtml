@@ -1,0 +1,537 @@
+﻿@page "{id?}"
+@model IndexModel
+@{
+    ViewData["Title"] = "Welcome";
+    Layout = "_EmptyLayout";
+}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>@Model.Setting.ApplicationName</title>
+
+  <link rel="shortcut icon" href="/favicon.png" type="image/x-icon">
+  <link rel="icon" href="/favicon.png" type="image/x-icon">
+  <!--- End favicon-->
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Raleway:wght@600;700&display=swap" rel="stylesheet">
+  <!-- End google font  -->
+
+  <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/css/magnific-popup.css">
+  <link rel="stylesheet" href="assets/css/slick.css">
+  <link rel="stylesheet" href="assets/css/animate.css">
+  <link rel="stylesheet" href="assets/css/fontawesome.css">
+
+   <script src='https://slickanalytics.russelldoig.com/dist/js/slickanalytics.js?id=68013717-de43-4574-f4c7-08dcc26f986a' > </script> 
+
+  <!-- Code Editor  -->
+    <style>
+      :root {
+          --heading-color: #000;
+          --body-color: #0C0C0C;
+          --primary-color: @Model.Setting.ActiveItemBackgroundColor;
+          --secondary-color: @Model.Setting.ActiveItemBackgroundColorHover;
+          --white-color: #ffffff;
+          --gray-color: #414141;
+          --light-color: #E6E6E6;
+          --dark-bg: #000000;
+          --blue-bg: @Model.Setting.ActiveItemBackgroundColor;
+          --light-bg: #FAFAFA;
+          --white-bg: #fff
+      }
+  </style>
+  <style>
+        .semi-circle {
+            position: absolute;
+            bottom: 0; /* Anchors the semi-circle to the bottom */
+            left: 50%;
+            transform: translateX(-50%); /* Centering the semi-circle */
+            width: 1000px; /* Matching the width of the container */
+            height: 500px; /* Custom height for the semi-circle */
+            border-radius: 500px 500px 0 0; /* Adjusted for proper curvature */
+            background-color: @Model.Setting.ActiveItemBackgroundColor; /* Color of the semi-circle */
+            z-index: -1; /* Ensures the semi-circle is behind the content */
+        }
+  </style>
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/app.min.css">
+
+  <style>
+  @@keyframes blink {
+    50% { border-color: transparent; }
+  }
+  .animated-cursor {
+    border-right: .1em solid;
+    animation: blink .75s step-end infinite;
+  }
+  
+}
+</style>
+
+<style>
+  @@media (min-width: 768px) {
+    .mobile-only {
+      display: none !important; /* Use !important only for testing */
+    }
+  }
+</style>
+
+</head>
+
+<body class="light">
+
+  <div class="zubuz-preloader-wrap">
+    <div class="zubuz-preloader">
+      <div></div>
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+  </div>
+
+
+
+
+  <header class="site-header site-header--menu-center zubuz-header-section" id="sticky-menu">
+    <div class="container">
+      <nav class="navbar site-navbar">
+        <!-- Brand Logo-->
+        <div class="brand-logo">
+          <a href="/Index">
+            <img src="dist/img/Logo.png" alt="" class="light-version-logo">
+          </a>
+        </div>
+        <div class="menu-block-wrapper">
+          <div class="menu-overlay"></div>
+          <nav class="menu-block" id="append-menu-header">
+            <div class="mobile-menu-head">
+              <div class="go-back">
+                <i class="fa fa-angle-left"></i>
+              </div>
+              <div class="current-menu-title"></div>
+              <div class="mobile-menu-close">&times;</div>
+            </div>
+            <ul class="site-menu-main">
+              <li class="nav-item">
+                <a href="/Pricing" class="nav-link-item">Pricing</a>
+              </li>
+              <li class="nav-item">
+                <a href="https://readycontracts.io" class="nav-link-item">About Us</a>
+              </li>
+              <li class="nav-item">
+                <a href="https://support.openwindows.com.au" class="nav-link-item">Contact Us</a>
+              </li>
+              <li class="nav-item mobile-only">
+                <a href="/Dashboard" class="nav-link-item">Login</a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="header-btn header-btn-l1 ms-auto d-none d-xs-inline-flex">
+          <div class="zubuz-header-btn-wrap">
+            <a class="zubuz-login-btn" href="/Dashboard">Login</a>
+          </div>
+          
+        </div>
+        <!-- mobile menu trigger -->
+        <div class="mobile-menu-trigger light">
+          <span></span>
+        </div>
+        <!--/.Mobile Menu Hamburger Ends-->
+      </nav>
+    </div>
+  </header>
+  <!--End landex-header-section -->
+
+  <div class="zubuz-hero-section" @* style="background-image: url(assets/images/v1/hero-shape1.png)" *@>
+    <div class="container">
+      <div class="zubuz-hero-content center position-relative">
+        <h1>Ready to Ask AI?</h1>
+                <p><i class="fas fa-comments"></i> Welcome to ReadyTech, and welcome to <span id="animatedText">Ask AI.</span></p>
+        
+        <script>
+          const phrases = ["Ask Procurement", "Ask Council", "Ask HR", "Ask TAFE"];
+          let currentPhrase = 0;
+          let currentLetter = 0;
+          let isDeleting = false;
+          const typingSpeed = 100;
+          const deletingSpeed = 100;
+          const betweenPhrasesDelay = 2000; // Delay between phrases
+          const element = document.getElementById('animatedText');
+
+          function type() {
+            const phrase = phrases[currentPhrase];
+            if (!isDeleting) {
+              // Typing forward
+              element.innerHTML = phrase.slice(0, ++currentLetter) + '<span class="animated-cursor"></span>';
+              if (currentLetter === phrase.length) {
+                // Pause at the end of a phrase
+                setTimeout(() => { isDeleting = true; }, betweenPhrasesDelay);
+              }
+            } else {
+              // Deleting letters
+              element.innerHTML = phrase.slice(0, --currentLetter) + '<span class="animated-cursor"></span>';
+              if (currentLetter === 0) {
+                isDeleting = false;
+                currentPhrase = (currentPhrase + 1) % phrases.length; // Move to the next phrase
+              }
+            }
+            const timeout = isDeleting ? deletingSpeed : typingSpeed;
+            setTimeout(type, timeout);
+          }
+
+          // Start the typing effect
+          type();
+        </script>
+        <div class="zubuz-hero-btn-wrap center">
+          <a class="zubuz-default-btn" href="/Pricing"> <span>Start Your Free Trial</span> </a>
+          
+        </div>
+      </div>
+      <div class="zubuz-hero-bottom">
+                <div class="semi-circle">
+                </div>
+        <div class="zubuz-hero-thumb wow fadeInUpX">
+          <img src="assets/images/v1/AskAIProcurement.gif" alt="" style="max-height:580px">
+        </div>
+        @* <div class="zubuz-hero-card card1 wow zoomIn">
+          <img src="assets/images/v1/h-card1.png" alt="">
+        </div> *@
+        <div class="zubuz-hero-card card2 wow zoomIn">
+                    @* <img src="assets/images/v1/AskAICode.png" alt="" style="max-height:370px"> *@
+        </div>
+        <div class="zubuz-hero-card card3 wow zoomIn">
+                    @* <img src="aiassets/img/typing.gif" alt="" style="max-width:220px"> *@
+        </div>
+        @* <div class="zubuz-hero-card card4 wow zoomIn">
+          <img src="assets/images/v1/h-card3.png" alt="">
+        </div> *@
+      </div>
+    </div>
+  </div>
+  <!-- End section -->
+
+  <div class="section dark-bg zubuz-section-padding4">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-3">
+          <div class="zubuz-brand-logo-content">
+            <h3>How ReadyTech customers use Ask AI. </h3>
+          </div>
+        </div>
+        <div class="col-lg-9" style="color:white">
+          <div class="row">
+            <div class=col-md-3 style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+              <img src="assets/images/v1/card1.png" style="width:40px" alt="">Ask Procurement
+            </div>
+            <div class=col-md-3 style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+              <img src="assets/images/v1/card1.png" style="width:40px" alt="">Ask Council
+            </div>
+            <div class=col-md-3 style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+              <img src="assets/images/v1/card1.png" style="width:40px" alt="">Ask HR
+            </div>
+            <div class=col-md-3 style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+              <img src="assets/images/v1/card1.png" style="width:40px" alt="">Ask TAFE
+            </div>
+          </div>
+          
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <!-- End section -->
+
+  <div class="section zubuz-section-padding2">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-5">
+          <div class="zubuz-thumb thumb-pr">
+            <img src="assets/images/v1/mocup01.png" alt="">
+            <div class="zubuz-thumb-card">
+              <img src="assets/images/v1/card1.png" alt="">
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-7 d-flex align-items-center">
+          <div class="zubuz-default-content">
+            <h2>Empower your staff with the power of AI</h2>
+            <p>ReadyTech's Ask AI is built on the foundations of OpenAI and the GPT-4o Large Language Model. Your organisation has incorporated your policy and procedure document to your dedicated Ask AI tenant, these documents are then used to train your chatbot to be an expert in all things policy!</p>
+            <div class="zubuz-extara-mt">
+              <p><span class="font-semibold">Portable:</span> AskAI can be installed anywhere, your intranet, public website or applications, meaning it's accessible where and when needed</p>
+              <p><span class="font-semibold">Persona Customisation:</span> AskAI can be customised to take on the personality or persona as you desire!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- End section -->
+
+
+  <div class="section zubuz-section-padding3 bg-light">
+    <div class="container">
+      <div class="zubuz-section-title center">
+        <h2>Ask AI is feature packed!</h2>
+      </div>
+      <div class="row">
+        <div class="col-xl-4 col-md-6">
+          <div class="zubuz-iconbox-wrap center">
+            <div class="zubuz-iconbox-icon">
+              <img src="assets/images/v1/icon3.png" alt="">
+            </div>
+            <div class="zubuz-iconbox-data">
+              <h3>Policy Answers</h3>
+              <p>Ask your questions, hypothetical or specific to your needs. Your trained assistant will provide the perfect response based on your policies</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-4 col-md-6">
+          <div class="zubuz-iconbox-wrap center">
+            <div class="zubuz-iconbox-icon">
+              <img src="assets/images/v1/icon4.png" alt="">
+            </div>
+            <div class="zubuz-iconbox-data">
+              <h3>Auditable</h3>
+              <p>All AI conversations are managed within a secure admin portal accessible by your administrators. This is used to further improve the AI Assistant experience and manage use.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-4 col-md-6">
+          <div class="zubuz-iconbox-wrap center">
+            <div class="zubuz-iconbox-icon">
+              <img src="assets/images/v1/icon5.png" alt="">
+            </div>
+            <div class="zubuz-iconbox-data">
+              <h3>Fine Tuned Model</h3>
+              <p>Your documents including policy files, procedures or quick reference guides are fine tuning the large language model, allowing users to interact in real time via Ask AI for uniquely generated content.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-4 col-md-6">
+          <div class="zubuz-iconbox-wrap center">
+            <div class="zubuz-iconbox-icon">
+              <img src="assets/images/v1/icon6.png" alt="">
+            </div>
+            <div class="zubuz-iconbox-data">
+              <h3>Latest Language Model</h3>
+               <p>Ask AI uses the latest and greatest language models available, GPT-4o is currently in use, fine tuned and trained on your documentation.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-4 col-md-6">
+          <div class="zubuz-iconbox-wrap center">
+            <div class="zubuz-iconbox-icon">
+              <img src="assets/images/v1/icon7.png" alt="">
+            </div>
+            <div class="zubuz-iconbox-data">
+              <h3>Natural Language</h3>
+              <p>Ask AI in natural language to get a natural language response, or ask for code samples in your preferred language. No question is too difficult for Ask AI.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-4 col-md-6">
+          <div class="zubuz-iconbox-wrap center">
+            <div class="zubuz-iconbox-icon">
+              <img src="assets/images/v1/icon8.png" alt="">
+            </div>
+            <div class="zubuz-iconbox-data">
+              <h3>New Feature Support</h3>
+              <p>ReadyTech's Ask AI is using the latest API's available from OpenAI, so when they release features, so does ReadyTech.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- End Section -->
+
+  <div class="scetion zubuz-section-padding2">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-7 order-lg-2">
+          <div class="zubuz-default-content">
+            <h2>Meet Ask AI: Your New 24/7 Virtual Assistant</h2>
+            <p>Experience cutting-edge technology with Ask AI, your dedicated AI Chat Assistant. Designed to enhance efficiency and streamline communication, Ask AI offers instant, accurate responses to all your queries, anytime and anywhere.</p>
+            <p>Step into the world of seamless policy management with Ask AI, your expert chat assistant tailored for understanding and explaining policies and procedures. Ask AI provides precise, immediate answers to complex questions, ensuring compliance and up-to-date information is always at your fingertips.</p>
+            <div class="zubuz-extara-mt">
+              <a class="zubuz-default-btn" href="/Pricing">
+                <span>Start Your Free Trial</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="zubuz-accordion-wrap" id="zubuz-accordion">
+            <div class="zubuz-accordion-item open">
+              <div class="zubuz-accordion-header">
+                <h3>Sign up for free</h3>
+                <div class="zubuz-active-icon">
+                  <svg width="22" height="13" viewBox="0 0 22 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M19.75 2.25L11 11L2.25 2.25" stroke="#111827" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </div>
+              </div>
+              <div class="zubuz-accordion-body">
+                <p>Start your journey with a 30-day trial. Try before you buy.</p>
+              </div>
+            </div>
+            <div class="zubuz-accordion-item">
+              <div class="zubuz-accordion-header">
+                <h3>Simplify Compliance: Ask AI Knows Your Policies</h3>
+                <div class="zubuz-active-icon">
+                  <svg width="22" height="13" viewBox="0 0 22 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M19.75 2.25L11 11L2.25 2.25" stroke="#111827" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </div>
+              </div>
+              <div class="zubuz-accordion-body">
+                <p>Cuts through the complexity of regulatory and organizational requirements with an AI-powered chat assistant meticulously designed to understand and interpret your specific policies and procedures. Whether you are dealing with industry regulations, internal guidelines, or compliance standards, Ask AI ensures that accurate, easy-to-understand answers are always accessible.</p>
+              </div>
+            </div>
+            <div class="zubuz-accordion-item">
+              <div class="zubuz-accordion-header">
+                <h3>Save time and increase efficiency</h3>
+                <div class="zubuz-active-icon">
+                  <svg width="22" height="13" viewBox="0 0 22 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M19.75 2.25L11 11L2.25 2.25" stroke="#111827" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </div>
+              </div>
+              <div class="zubuz-accordion-body">
+                <p>Ask AI enhances your team's ability to stay compliant but also reduces the time and effort typically required to navigate through dense policy documents. By having Ask AI at your service, you can ensure that all staff members have instant access to critical compliance information, thus minimizing risks and boosting operational efficiency.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- End section -->
+
+  <div class="zubuz-cta-section blue-bg">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-7 order-lg-2 d-flex align-items-center">
+          <div class="zubuz-default-content light">
+            <h2>Enhance Decision-Making: Ask AI Delivers Policy Insights in Real-Time</h2>
+            <p>Ask AI transforms the way your organization handles decisions involving complex policy matters. Ask AI acts as your real-time policy advisor, swiftly interpreting and delivering relevant policy insights directly when and where they are needed. This capability ensures that decision-makers are always equipped with the most current and contextually appropriate information, reducing uncertainties and enabling informed decisions. Perfect for environments where policy adherence is crucial, Ask AI aids in maintaining a high standard of governance and accountability by providing dependable, instant access to essential policy details.</p>
+            <div class="zubuz-extara-mt">
+              
+              <div class="zubuz-app-wrap">
+                <a class="zubuz-default-btn" href="/Pricing">
+                  <span>Start Your Free Trial</span>
+                </a>
+                <div class="zubuz-cta-shape">
+                  <img src="assets/images/v1/shape2.png" alt="">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="zubuz-cta-thumb">
+            <img src="assets/images/aistock.jpg" alt="">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- End section -->
+
+  <footer class="zubuz-footer-section main-footer">
+    <div class="container">
+      <div class="zubuz-footer-top">
+        <div class="row">
+          <div class="col-xl-4 col-lg-12">
+            <div class="zubuz-footer-textarea">
+              <a href="">
+                <img src="dist/img/Logo.png" alt="">
+              </a>
+              
+            </div>
+          </div>
+          <div class="col-xl-3 col-md-4">
+            <div class="zubuz-footer-menu extar-margin">
+              <div class="zubuz-footer-title">
+                <p>Navigation</p>
+              </div>
+              <ul>
+                <li><a href="/Pricing">Pricing</a></li>
+                <li><a href="https://readycontracts.io">About Us</a></li>
+                <li><a href="https://support.openwindows.com.au">Contact Us</a></li>
+
+              </ul>
+            </div>
+          </div>
+          
+          <div class="col-xl-3 col-md-4">
+            <div class="zubuz-footer-menu extar-margin">
+              <div class="zubuz-footer-title">
+                <p>Resources</p>
+              </div>
+              <ul>
+                <li><a href="/Terms">EULA</a></li>
+                <li><a href="https://support.openwindows.com.au">Support</a></li>
+                <li><a href="https://www.readytech.com.au/assets/RDY_Privacy-Policy_10_Jun_2022.pdf">Privacy policy</a></li>
+                
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="zubuz-footer-bottom">
+        <div class="zubuz-social-icon order-md-2">
+          <ul>
+            <li>
+              <a href="https://x.com/openwindowsau" target="_blank">
+                <i class="fab fa-twitter"></i>
+              </a>
+            </li>
+           
+            
+            <li>
+                <a href="https://www.linkedin.com/company/ready-contracts/mycompany/?viewAsMember=true" target="_blank">
+                <i class="fab fa-linkedin"></i>
+              </a>
+            </li>
+            <li>
+                <a href="https://github.com/rdytech" target="_blank">
+                <i class="fab fa-github"></i>
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div class="zubuz-copywright">
+          <p> &copy;Copyright @DateTime.Now.Year, All Rights Reserved by <a style="color: @Model.Setting.ActiveItemBackgroundColor;" href="https://readytech.io">ReadyTech</a></p>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+
+
+
+
+  <!-- scripts -->
+  <script src="assets/js/jquery-3.6.0.min.js"></script>
+  @* <script src="assets/js/bootstrap.bundle.min.js"></script> *@
+  <script src="assets/js/menu/menu.js"></script>
+  <script src="assets/js/isotope.pkgd.min.js"></script>
+  <script src="assets/js/jquery.magnific-popup.min.js"></script>
+  <script src="assets/js/slick.js"></script>
+  <script src="assets/js/countdown.js"></script>
+  <script src="assets/js/wow.min.js"></script>
+  <script src="assets/js/faq.js"></script>
+
+  <script src="assets/js/app.js"></script>
+
+    
+</body>
+</html>

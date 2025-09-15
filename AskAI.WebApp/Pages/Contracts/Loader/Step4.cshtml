@@ -1,0 +1,122 @@
+@page "/contracts/Loader/Step4/{id?}"
+@model AskAI.WebApp.Pages.Contracts.Loader.Step4Model
+@{
+	ViewData["Title"]="Administration";
+    Layout = "_GeneralWideBlockLayout";
+}
+<div class="close-button-container">
+    <button type="button" class="close-button" data-toggle="modal" data-target="#modal-endwizard">×</button>
+</div>
+<div>
+
+    <h2>Ask AI - Step 4</h2>
+    <div id="typing-effect"></div>
+
+    <div id="divAssistantName" style="display:none;">
+        <form method="POST">
+            
+        <div class="row justify-content-center">
+           <img id="loading" src="/aiassets/img/ailoader.gif" />
+           <img id="nothingtoseehere" src="/aiassets/img/nothingtoseehere.gif" style="display: none;" />
+        </div>
+
+           
+
+            @* <div class="mb-3">
+                <button id=btnNext type="submit" class="btn btn-success btn-block" style="width:100px">Next</button>
+            </div> *@
+
+            <!-- /.card -->
+            <div class="modal fade" id="modal-endwizard">
+                <div class="modal-dialog modal-endwizard">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title">Cancel Wizard</h4>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <p>Are you sure you wish to cancel the wizard? In doing so, you can either resume the wizard or setup your AI Assistant on the AI Assistant screen.&hellip;</p>
+                        </div>
+                        <div class="modal-footer justify-content-between">
+                            <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                            <button type="submit" class="btn btn-success" name="action" value="cancelwizard">Cancel Wizard</button>
+                        </div>
+                    </div>
+                    <!-- /.modal-content -->
+                </div>
+                <!-- /.modal-dialog -->
+            </div>
+            <!-- /.modal -->
+
+        </form>
+    </div>
+</div>
+
+
+
+<script>
+    function typeOutText(elementId, text, typingDelay, onComplete) {
+        let currentIndex = 0;
+        const element = document.getElementById(elementId);
+
+        function typeCharacter() {
+            if (currentIndex < text.length) {
+                element.textContent += text.charAt(currentIndex);
+                currentIndex++;
+                setTimeout(typeCharacter, typingDelay);
+            } else if (onComplete) {
+                onComplete(); // Call the callback function once typing is complete
+            }
+        }
+
+        typeCharacter();
+    }
+
+    // Usage
+    typeOutText("typing-effect", "Here we go, some AI Magic ", 10, function() {
+        document.getElementById('divAssistantName').style.display = 'block'; // Make the element visible
+    });
+
+
+
+    document.addEventListener("DOMContentLoaded", function() {
+        fetch('?handler=AIResult')
+            .then(response => response.json())
+            .then(data => {
+                console.log(data); // Process the response data as needed
+                
+                //only if data.id is not undefined
+                if (data.id === undefined) {
+                    
+                    document.getElementById('nothingtoseehere').style.display = 'block';
+                    document.getElementById('loading').style.display = 'none';
+                    return;
+                }
+                window.location.href = '/Contracts/Contract/' + data.id;
+            })
+            .catch(error => {
+                console.error('Error Occured:', error);
+                // Optionally, you can hide the loading image even on error
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('nothingtoseehere').style.display = 'block';
+            });
+    });
+</script>
+
+ 
+    <style>
+    .close-button-container {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+    }
+
+    .close-button {
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+    }
+</style>

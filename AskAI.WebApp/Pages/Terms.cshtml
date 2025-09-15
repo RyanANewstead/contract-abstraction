@@ -1,0 +1,16 @@
+﻿@page
+@model AskAI.WebApp.Pages.TermsModel
+@{
+    ViewData["Title"] = "Terms";
+    Layout = "_GeneralWideBlockLayout";
+}
+<head>
+    <title>End User License Agreement (EULA) | Ask AI</title>
+   
+</head>
+
+<div>
+    
+            @Html.Raw(Model.TermsOfService)
+
+</div>

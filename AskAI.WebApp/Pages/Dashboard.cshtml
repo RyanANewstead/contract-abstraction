@@ -1,0 +1,53 @@
+﻿@page
+@model AskAI.WebApp.Pages.DashboardModel
+@{
+    ViewData["Title"]="Dashboard";
+}
+
+<div class="col-lg-3">
+    <div class="card">
+        <div class="card-header border-0">
+            <div class="d-flex justify-content-between">
+                <h3 class="card-title">Contracts AI Processed</h3>
+                <a href="javascript:void(0);"></a>
+            </div>
+        </div>
+        <div class="card-body" style="font-size:x-large">
+           <p class="dynamic-font-size" style="text-align: center;font-size:70px; white-space: nowrap;">@Model.Contracts.Count.ToString()</p>
+        </div>
+    </div>
+</div>
+
+<div class="col-lg-3">
+    <div class="card">
+        <div class="card-header border-0">
+            <div class="d-flex justify-content-between">
+                <h3 class="card-title">Published to Ready Contracts</h3>
+                <a href="javascript:void(0);"></a>
+            </div>
+        </div>
+        <div class="card-body" style="font-size:x-large">
+           <p class="dynamic-font-size" style="text-align: center;font-size:70px; white-space: nowrap;">@Model.Contracts.Where(x => x.PublishedContractID != 0).Count().ToString()</p>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var elements = document.getElementsByClassName('dynamic-font-size');
+        var buffer = 0; // buffer in pixels
+
+        for (var i = 0; i < elements.length; i++) {
+            var element = elements[i];
+            var fontSize = 70; // start with a font size of 70px
+
+            // decrease the font size until the text fits within the element's width
+            while (element.scrollWidth > element.offsetWidth - buffer) {
+                fontSize--;
+                element.style.fontSize = fontSize + 'px';
+                
+            }
+        }
+    });
+</script>

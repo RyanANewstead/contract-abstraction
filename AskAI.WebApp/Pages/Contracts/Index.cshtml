@@ -1,0 +1,77 @@
+@page
+@model AskAI.WebApp.Pages.Contracts.IndexModel
+@{
+    ViewData["Title"] = "Contracts";
+}
+
+
+<div class="col-md-12" style="text-align: left;">
+    <a href="/contracts/Loader/Step1" class="btn btn-success">Create</a>
+
+</div>
+<br>
+<br>
+<div class="col-md-12">
+	<div class="card">
+		<div class="card-header">
+			<h3 class="card-title">Contracts</h3>
+		</div>
+		<!-- /.card-header -->
+		<div class="card-body">
+			<table class="table table-bordered table-striped" id=tblContracts>
+				<thead>
+					<tr>
+						<th>Created</th>
+						<th>Title</th>
+						<th>Supplier</th>
+						<th>Type</th>
+						<th>Category</th>
+						<th>FileNo</th>
+						<th>AwardDate</th>
+						<th>Published</th>
+						<th>Action</th>
+					</tr>
+
+				</thead>
+				<tbody>
+					@if (Model.Contracts != null)
+					{
+						foreach (var Contract in Model.Contracts)
+						{
+							<tr>
+								<td><a asp-page="Contract" asp-route-id="@Contract.Id">@Model.LocalDate(Contract.CreatedDate).ToString("yyyy-MM-dd HH:mm:ss")</a></td>
+								<td><a asp-page="Contract" asp-route-id="@Contract.Id">@Contract.Title</a></td>
+								<td><a asp-page="Contract" asp-route-id="@Contract.Id">@Contract.SupplierName</a></td>
+								<td><a asp-page="Contract" asp-route-id="@Contract.Id">@Contract.Type</a></td>
+								<td><a asp-page="Contract" asp-route-id="@Contract.Id">@Contract.Category</a></td>
+								<td><a asp-page="Contract" asp-route-id="@Contract.Id">@Contract.FileNo</a></td>
+								<td><a asp-page="Contract" asp-route-id="@Contract.Id">@Contract.AwardDate</a></td>
+								<td><a asp-page="Contract" asp-route-id="@Contract.Id">@Html.Raw(Contract.PublishedContractID != 0 ? "<i style=color:green class=\"far fa-check-square\"></i> <a target=blank href=\"https://sandpit.openwindows.com.au//Modular.aspx?page=/Contracts/ContractHealthCard.aspx?ContractID=" + Contract.PublishedContractID.ToString() + "\"><i style=color:green class=\"fas fa-arrow-alt-circle-right\"></i></a>" + Contract.PublishedContractNumber : "")</a></td>
+                                								
+								<td>
+									<a title="Edit" asp-page="Contract" asp-route-id="@Contract.Id"><i class="fas fa-edit"></i></a>
+
+								</td>
+							</tr>
+						}
+					} 
+				</tbody>
+			</table>
+		</div>
+	</div>
+
+</div>
+
+
+@section PageScripts
+{
+    
+    <script>
+        $(function () {
+            $("#tblContracts").DataTable({
+            "responsive": true, "lengthChange": false, "autoWidth": true,
+		"order": [[0, "desc"]]
+            });
+        });
+    </script>
+}

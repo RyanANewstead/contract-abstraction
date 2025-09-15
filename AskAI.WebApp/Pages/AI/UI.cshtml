@@ -1,0 +1,17 @@
+﻿@page "/AI/UI/{id?}"
+@model AskAI.WebApp.Pages.AI.UIModel
+@{
+    Layout="_EmptyLayout";
+}
+
+@section PageScripts {
+    @if (Model.Organisation.ShowAssistant)
+    {
+        <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.3/css/all.css">
+        <script src="../../plugins/jquery/jquery.min.js"></script>
+        <script>
+            var apiKey = "@Model.Organisation.Id";
+        </script>
+        <script src="../../aiassets/js/@Model.Organisation.Id/chatbot.js"></script>
+    }
+}
