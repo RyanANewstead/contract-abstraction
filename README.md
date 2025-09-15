@@ -64,6 +64,13 @@ Dashboard
 ## Test it out!
 Go to Contracts from the menu, click Create, follow the steps.
 
+## The nuts and bolts
+This prototype is somewhat sloppy, it is doing a very basic process of the following:
+1. Extracting PDF text of contract using PdfExtractor
+2. Running a hardcoded prompt to run a chat completion with OpenAI. There is a system prompt and the user prompt is passing the PDF text. The "smarts" are in the response_format where the controlled properties used to store data in this app database are defined. The AI will always return responses in this controlled format, but there is variation in how it generates values (or not) for each property.
+3. There appears to be code which is removing the AI documents (a method used in Ask AI) but I don't believe this is in use here given we aren't using vector stores.
+
+
 ## Common Commands
 
 Running app from terminal
