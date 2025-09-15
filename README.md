@@ -9,7 +9,10 @@ Follow these steps to get going
  1. Pull the repo
  2. Run the following
 
+Running app from terminal
+
     dotnet watch run --project AskAI.WebApp
+
 
 ## First Run Create Database
 
